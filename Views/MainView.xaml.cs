@@ -1,15 +1,30 @@
 ﻿using System.Windows;
+using System.Windows.Input;
+using Prism.Events;
 
 namespace Typhoon.ToDo.Views
 {
     /// <summary>
-    /// Interaction logic for MainWindow.xaml
+    /// Interaction logic for MainView.xaml
     /// </summary>
-    public partial class MainWindow : Window
+    public partial class MainView : Window
     {
-        public MainWindow()
+        //private readonly IDialogHostService dialogHostService;
+
+        public MainView()
         {
             InitializeComponent();
+
+            btnMin.Click += (s, e) => { this.WindowState = WindowState.Minimized; };
+            btnMax.Click += (s, e) =>
+            {
+                if (this.WindowState == WindowState.Maximized)
+                    this.WindowState = WindowState.Normal;
+                else
+                    this.WindowState = WindowState.Maximized;
+            };
+            btnClose.Click +=(s, e) => { this.Close(); };
         }
     }
 }
+
