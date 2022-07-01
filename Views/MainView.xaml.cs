@@ -24,6 +24,11 @@ namespace Typhoon.ToDo.Views
                     this.WindowState = WindowState.Maximized;
             };
             btnClose.Click +=(s, e) => { this.Close(); };
+            ColorZone.MouseMove += (s, e) =>
+            {
+                if (e.LeftButton == MouseButtonState.Pressed)
+                    DragMove();
+            };
         }
     }
 }

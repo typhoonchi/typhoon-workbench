@@ -13,7 +13,6 @@
     AllowsTransparency="True"
     Background="{DynamicResource MaterialDesignPaper}"
     FontFamily="微软雅黑"
-    
     WindowStartupLocation="CenterScreen"
     WindowStyle="None">
 
@@ -21,7 +20,7 @@
         x:Name="DialogHost"
         DialogTheme="Inherit"
         Identifier="Root">
-        <materialDesign:DrawerHost       x:Name="drawerHost" IsLeftDrawerOpen="{Binding ElementName=MenuToggleButton, Path=IsChecked}">
+        <materialDesign:DrawerHost x:Name="drawerHost" IsLeftDrawerOpen="{Binding ElementName=MenuToggleButton, Path=IsChecked}">
             <materialDesign:DrawerHost.LeftDrawerContent>
                 <DockPanel MinWidth="220">
                     <StackPanel Margin="0,20" DockPanel.Dock="Top">
@@ -75,7 +74,7 @@
                     MessageQueue="{materialDesign:MessageQueue}" />
                 <materialDesign:ColorZone
                     x:Name="ColorZone"
-                    Padding="16"
+                    Padding="8"
                     materialDesign:ShadowAssist.ShadowDepth="Depth2"
                     DockPanel.Dock="Top"
                     Mode="PrimaryMid">
@@ -83,29 +82,29 @@
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <Button
                                 x:Name="btnMin"
-                                Content="—"
+                                Content="{materialDesign:PackIcon Kind=WindowMinimize}"
                                 Style="{StaticResource MaterialDesignFlatMidBgButton}" />
                             <Button
                                 x:Name="btnMax"
-                                Content="☐"
+                                Content="{materialDesign:PackIcon Kind=WindowMaximize}"
                                 Style="{StaticResource MaterialDesignFlatMidBgButton}" />
                             <Button
                                 x:Name="btnClose"
-                                Content="✕"
+                                Content="{materialDesign:PackIcon Kind=WindowClose}"
                                 Style="{StaticResource MaterialDesignFlatMidBgButton}" />
                         </StackPanel>
 
                         <materialDesign:PopupBox DockPanel.Dock="Right">
                             <materialDesign:PopupBox.ToggleContent>
                                 <Image
-                                    Width="25"
-                                    Height="25"
-                                    Source="/Images/user.jpg">
+                                    Width="30"
+                                    Height="30"
+                                    Source="/Resources/user.jpg">
                                     <Image.Clip>
                                         <EllipseGeometry
-                                            Center="12.5,12.5"
-                                            RadiusX="12.5"
-                                            RadiusY="12.5" />
+                                            Center="15,15"
+                                            RadiusX="15"
+                                            RadiusY="15" />
                                     </Image.Clip>
                                 </Image>
                             </materialDesign:PopupBox.ToggleContent>
@@ -149,9 +148,9 @@
                                 Margin="16,0"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                AutomationProperties.Name="Material Design In XAML Toolkit"
+                                AutomationProperties.Name="To Do List"
                                 FontSize="22"
-                                Text="笔记本" />
+                                Text="To Do" />
                         </StackPanel>
                     </DockPanel>
                 </materialDesign:ColorZone>
