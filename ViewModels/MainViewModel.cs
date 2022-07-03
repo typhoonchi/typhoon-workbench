@@ -1,19 +1,90 @@
-﻿using Prism.Mvvm;
+﻿using Prism.Commands;
+using Prism.Ioc;
+using Prism.Mvvm;
+using Prism.Regions;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using Typhoon.ToDo.Common;
+using Typhoon.ToDo.Common.Models;
+using Typhoon.ToDo.Extensions;
 
 namespace Typhoon.ToDo.ViewModels
 {
-    public class MainViewModel : BindableBase
+    public class MainViewModel : BindableBase, IConfigureService
     {
+        public DelegateCommand<MenuBar> NavigateCommand { get; private set; }
+        public DelegateCommand GoBackCommand { get; private set; }
+        public DelegateCommand GoForwardCommand { get; private set; }
+
         private string _title = "Typhoon.ToDo";
+        private string _userName = "TYPHOON";
+        private ObservableCollection<MenuBar> _menuBars;
+        private readonly IContainerProvider _containerProvider;
+        private readonly IRegionManager _regionManager;
+        private IRegionNavigationJournal _regionNavigationJournal;
+
         public string Title
         {
             get { return _title; }
             set { SetProperty(ref _title, value); }
         }
-
-        public MainViewModel()
+        public string UserName
         {
+            get { return _userName; }
+            set { SetProperty(ref _userName, value); }
+        }
+        public ObservableCollection<MenuBar> MenuBars
+        {
+            get { return _menuBars; }
+            set { _menuBars = value; RaisePropertyChanged(); }
+        }
+        public MainViewModel(IContainerProvider containerProvider,IRegionManager regionManager)
+        {
+            _menuBars = new();
+            NavigateCommand = new(Navigate);
+            GoBackCommand = new(() =>
+            {
+                if(_regionNavigationJournal != null && _regionNavigationJournal.CanGoBack)
+                {
+                    _regionNavigationJournal.GoBack();
+                }
+            });
+            GoForwardCommand = new(() =>
+            {
+                if (_regionNavigationJournal != null && _regionNavigationJournal.CanGoForward)
+                {
+                    _regionNavigationJournal.GoForward();
+                }
+            });
+            _containerProvider = containerProvider;
+            _regionManager = regionManager;
+        }
 
+        public void Configure()
+        {
+            CreateMenuBar();
+            _regionManager.Regions[PrismManager.MainViewRegionName].RequestNavigate("IndexView");
+        }
+
+        /// <summary>
+        /// 初始化菜单条
+        /// </summary>
+        private void CreateMenuBar()
+        {
+            _menuBars.Add(new MenuBar() { Icon = "Home", Title = "首页", NameSpace = "IndexView" });
+            _menuBars.Add(new MenuBar() { Icon = "NotebookOutline", Title = "待办事项", NameSpace = "ToDoView" });
+        }
+
+        private void Navigate(MenuBar obj)
+        {
+            if (obj == null || string.IsNullOrWhiteSpace(obj.NameSpace))
+                return;
+
+            _regionManager.Regions[PrismManager.MainViewRegionName].RequestNavigate(obj.NameSpace, back =>
+            {
+                _regionNavigationJournal = back.Context.NavigationService.Journal;
+            });
         }
     }
 }
