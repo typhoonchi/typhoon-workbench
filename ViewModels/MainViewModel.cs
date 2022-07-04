@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Typhoon.ToDo.Common;
 using Typhoon.ToDo.Common.Models;
-using Typhoon.ToDo.Extensions;
+using Typhoon.ToDo.Common.Extensions;
 
 namespace Typhoon.ToDo.ViewModels
 {
