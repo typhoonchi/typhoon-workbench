@@ -13,7 +13,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace Typhoon.ToDo.Views
+namespace Typhoon.Workbench.Views
 {
     /// <summary>
     /// IndexView.xaml 的交互逻辑

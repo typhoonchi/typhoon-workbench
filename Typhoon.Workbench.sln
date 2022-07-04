@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.2.32616.157
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Typhoon.ToDo", "Typhoon.ToDo.csproj", "{43847539-DC62-4A81-95DC-7EB1E8359B9D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Typhoon.Workbench", "Typhoon.Workbench.csproj", "{43847539-DC62-4A81-95DC-7EB1E8359B9D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

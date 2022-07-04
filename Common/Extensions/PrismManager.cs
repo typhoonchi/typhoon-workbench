@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Typhoon.ToDo.Common.Extensions
+namespace Typhoon.Workbench.Common.Extensions
 {
     public static class PrismManager
     {

@@ -8,7 +8,7 @@ using Prism.Ioc;
 using Prism.Mvvm;
 using Prism.Regions;
 
-namespace Typhoon.ToDo.ViewModels
+namespace Typhoon.Workbench.ViewModels
 {
     public class NavigationViewModel : BindableBase, INavigationAware
     {

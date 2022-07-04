@@ -5,33 +5,33 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Typhoon.ToDo.Common.Models
+namespace Typhoon.Workbench.Common
 {
     /// <summary>
     /// 系统导航菜单实体类
     /// </summary>
     public class MenuBar : BindableBase
     {
-        private string icon;
+        private string _icon;
 
         /// <summary>
         /// 菜单图标
         /// </summary>
         public string Icon
         {
-            get { return icon; }
-            set { icon = value; }
+            get { return _icon; }
+            set { _icon = value; }
         }
 
-        private string title;
+        private string _title;
 
         /// <summary>
         /// 菜单名称
         /// </summary>
         public string Title
         {
-            get { return title; }
-            set { title = value; }
+            get { return _title; }
+            set { _title = value; }
         }
 
         private string nameSpace;

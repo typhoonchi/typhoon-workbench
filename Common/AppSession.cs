@@ -4,10 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Typhoon.ToDo.Common
+namespace Typhoon.Workbench.Common
 {
     public static class AppSession
     {
-        public static string UserName { get; set; }
+        public static string UserName { get; set; } = "TYPHOON";
     }
 }

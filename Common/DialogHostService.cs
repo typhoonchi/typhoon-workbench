@@ -9,7 +9,7 @@ using Prism.Ioc;
 using Prism.Mvvm;
 using Prism.Services.Dialogs;
 
-namespace Typhoon.ToDo.Common
+namespace Typhoon.Workbench.Common
 {
     /// <summary>
     /// 对话主机服务(自定义)
@@ -47,7 +47,7 @@ namespace Typhoon.ToDo.Common
             {
                 if (viewModel is IDialogHostAware aware)
                 {
-                    aware.OnDialogOpend(parameters);
+                    aware.OnDialogOpened(parameters);
                 }
                 eventArgs.Session.UpdateContent(content);
             };

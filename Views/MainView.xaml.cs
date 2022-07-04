@@ -2,7 +2,7 @@
 using System.Windows.Input;
 using Prism.Events;
 
-namespace Typhoon.ToDo.Views
+namespace Typhoon.Workbench.Views
 {
     /// <summary>
     /// Interaction logic for MainView.xaml

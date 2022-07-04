@@ -5,11 +5,10 @@ using Prism.Regions;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using Typhoon.ToDo.Common;
-using Typhoon.ToDo.Common.Models;
-using Typhoon.ToDo.Common.Extensions;
+using Typhoon.Workbench.Common;
+using Typhoon.Workbench.Common.Extensions;
 
-namespace Typhoon.ToDo.ViewModels
+namespace Typhoon.Workbench.ViewModels
 {
     public class MainViewModel : BindableBase, IConfigureService
     {
@@ -17,8 +16,8 @@ namespace Typhoon.ToDo.ViewModels
         public DelegateCommand GoBackCommand { get; private set; }
         public DelegateCommand GoForwardCommand { get; private set; }
 
-        private string _title = "Typhoon.ToDo";
-        private string _userName = "TYPHOON";
+        private string _title = "Typhoon.Workbench";
+        private string _userName = AppSession.UserName;
         private ObservableCollection<MenuBar> _menuBars;
         private readonly IContainerProvider _containerProvider;
         private readonly IRegionManager _regionManager;
@@ -74,6 +73,7 @@ namespace Typhoon.ToDo.ViewModels
         {
             _menuBars.Add(new MenuBar() { Icon = "Home", Title = "首页", NameSpace = "IndexView" });
             _menuBars.Add(new MenuBar() { Icon = "NotebookOutline", Title = "待办事项", NameSpace = "ToDoView" });
+            _menuBars.Add(new MenuBar() { Icon = "NotebookPlus", Title = "备忘录", NameSpace = "MemoView" });
         }
 
         private void Navigate(MenuBar obj)

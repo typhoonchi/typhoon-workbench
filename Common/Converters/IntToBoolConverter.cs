@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Data;
 
-namespace Typhoon.ToDo.Common.Converters
+namespace Typhoon.Workbench.Common.Converters
 {
     public class IntToBoolConverter : IValueConverter
     {

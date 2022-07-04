@@ -1,10 +1,10 @@
 ﻿<Window
-    x:Class="Typhoon.ToDo.Views.MainView"
+    x:Class="Typhoon.Workbench.Views.MainView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ext="clr-namespace:Typhoon.ToDo.Common.Extensions"
+    xmlns:ext="clr-namespace:Typhoon.Workbench.Common.Extensions"
     xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
-    xmlns:local="clr-namespace:Typhoon.ToDo"
+    xmlns:local="clr-namespace:Typhoon.Workbench"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:prism="http://prismlibrary.com/"
     Title="{Binding Title}"

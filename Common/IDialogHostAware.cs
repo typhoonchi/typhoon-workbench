@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Typhoon.ToDo.Common
+namespace Typhoon.Workbench.Common
 {
     public interface IDialogHostAware
     {

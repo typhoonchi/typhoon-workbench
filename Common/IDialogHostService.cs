@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Prism.Services.Dialogs;
 
-namespace Typhoon.ToDo.Common
+namespace Typhoon.Workbench.Common
 {
     public interface IDialogHostService:IDialogService
     {

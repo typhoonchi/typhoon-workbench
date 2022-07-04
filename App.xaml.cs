@@ -1,10 +1,11 @@
 ﻿using Prism.DryIoc;
 using Prism.Ioc;
 using System.Windows;
-using Typhoon.ToDo.Views;
-using Typhoon.ToDo.Common;
+using Typhoon.Workbench.Views;
+using Typhoon.Workbench.Common;
+using Typhoon.Workbench.Services;
 
-namespace Typhoon.ToDo
+namespace Typhoon.Workbench
 {
     /// <summary>
     /// Interaction logic for App.xaml
@@ -29,8 +30,13 @@ namespace Typhoon.ToDo
 
         protected override void RegisterTypes(IContainerRegistry containerRegistry)
         {
+            containerRegistry.Register<IToDoService,ToDoService>();
+            containerRegistry.Register<IMemoService,MemoService>();
+            containerRegistry.Register<IDialogHostService, DialogHostService>();
+
             containerRegistry.RegisterForNavigation<IndexView>();
             containerRegistry.RegisterForNavigation<ToDoView>();
+            containerRegistry.RegisterForNavigation<MemoView>();
         }
     }
 }
