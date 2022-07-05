@@ -4,6 +4,7 @@ using System.Windows;
 using Typhoon.Workbench.Views;
 using Typhoon.Workbench.Common;
 using Typhoon.Workbench.Services;
+using Typhoon.Workbench.ViewModels;
 
 namespace Typhoon.Workbench
 {
@@ -33,6 +34,8 @@ namespace Typhoon.Workbench
             containerRegistry.Register<IToDoService,ToDoService>();
             containerRegistry.Register<IMemoService,MemoService>();
             containerRegistry.Register<IDialogHostService, DialogHostService>();
+
+            containerRegistry.RegisterForNavigation<AddToDoView, AddToDoViewModel>();
 
             containerRegistry.RegisterForNavigation<IndexView>();
             containerRegistry.RegisterForNavigation<ToDoView>();

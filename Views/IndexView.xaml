@@ -130,7 +130,7 @@
                         Command="{Binding ExecuteCommand}"
                         CommandParameter="新增待办"
                         DockPanel.Dock="Right"
-                        Style="{StaticResource MaterialDesignFloatingActionAccentButton}">
+                        Style="{StaticResource MaterialDesignFloatingActionAccentButton}" Cursor="Hand">
                         <materialDesign:PackIcon Kind="Add" />
                     </Button>
                 </DockPanel>
