@@ -39,17 +39,17 @@ namespace Typhoon.Workbench.ViewModels
         {
             switch (obj)
             {
-                case "新增待办": AddToDoAsync(null); break;
+                case "新增待办": AddOrUpdateToDoAsync(null); break;
                 case "新增备忘录": AddMemoAsync(null); break;
             }
         }
 
         private async void AddMemoAsync(ToDo toDo)
         {
-            AddToDoAsync(toDo);
+            AddOrUpdateToDoAsync(toDo);
         }
 
-        private async void AddToDoAsync(ToDo toDo)
+        private async void AddOrUpdateToDoAsync(ToDo toDo)
         {
             DialogParameters dlgParam = new();
             if (toDo != null)
@@ -92,6 +92,16 @@ namespace Typhoon.Workbench.ViewModels
                     UpdateLoading(false);
                 }
             }
+        }
+        public override async void OnNavigatedTo(NavigationContext navigationContext)
+        {
+            var summaryResult = await _toDoService.SummaryAsync();
+            if (summaryResult is not null)
+            {
+                Summary = summaryResult;
+                Refresh();
+            }
+            base.OnNavigatedTo(navigationContext);
         }
 
         public DelegateCommand<string> ExecuteCommand { get; private set; }
@@ -146,51 +156,6 @@ namespace Typhoon.Workbench.ViewModels
         {
             get { return _taskBars; }
             set { SetProperty(ref _taskBars, value); }
-        }
-
-        async void AddOrUpdateToDo(ToDo model)
-        {
-            DialogParameters param = new DialogParameters();
-            if (model is not null)
-                param.Add("Value", model);
-
-            var dialogResult = await _dialogHostService.ShowDialog("AddToDoView", param);
-            if (dialogResult.Result == ButtonResult.OK)
-            {
-                try
-                {
-                    UpdateLoading(true);
-                    var todo = dialogResult.Parameters.GetValue<ToDo>("Value");
-                    if (todo.Id > 0)
-                    {
-                        var updateResult = await _toDoService.UpdateAsync(todo);
-                        if (updateResult is not null)
-                        {
-                            var todoModel = _summary.ToDoList.FirstOrDefault(t => t.Id.Equals(todo.Id));
-                            if (todoModel != null)
-                            {
-                                todoModel.Title = todo.Title;
-                                todoModel.Content = todo.Content;
-                            }
-                        }
-                    }
-                    else
-                    {
-                        var addResult = await _toDoService.AddAsync(todo);
-                        if (addResult is not null)
-                        {
-                            _summary.Sum += 1;
-                            _summary.ToDoList.Add(addResult);
-                            _summary.CompletedRatio = (_summary.CompletedCount / (double)_summary.Sum).ToString("0%");
-                            this.Refresh();
-                        }
-                    }
-                }
-                finally
-                {
-                    UpdateLoading(false);
-                }
-            }
         }
 
         private void CreateTaskBars()

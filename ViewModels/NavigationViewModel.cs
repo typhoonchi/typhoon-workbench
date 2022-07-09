@@ -20,18 +20,18 @@ namespace Typhoon.Workbench.ViewModels
             Aggregator = containerProvider.Resolve<IEventAggregator>();
         }
 
-        public bool IsNavigationTarget(NavigationContext navigationContext)
+        public virtual bool IsNavigationTarget(NavigationContext navigationContext)
         {
             //throw new NotImplementedException();
             return true;
         }
 
-        public void OnNavigatedFrom(NavigationContext navigationContext)
+        public virtual void OnNavigatedFrom(NavigationContext navigationContext)
         {
             //throw new NotImplementedException();
         }
 
-        public void OnNavigatedTo(NavigationContext navigationContext)
+        public virtual  void OnNavigatedTo(NavigationContext navigationContext)
         {
             //throw new NotImplementedException();
         }
