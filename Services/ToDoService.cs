@@ -22,6 +22,7 @@ namespace Typhoon.Workbench.Services
             ToDo model = new ToDo();
             model.Title = entity.Title;
             model.Content = entity.Content;
+            model.Status = entity.Status;
             model.CreateDate = DateTime.Now;
             model.UpdateDate = DateTime.Now;
             _dbContext.ToDo.Add(model);
@@ -55,6 +56,7 @@ namespace Typhoon.Workbench.Services
             {
                 //待办事项结果
                 var todos = await _dbContext.ToDo.ToListAsync();
+                var memos = await _dbContext.Memo.ToListAsync();
 
                 //备忘录结果
                 //var memos = await work.GetRepository<Memo>().GetAllAsync(
@@ -64,13 +66,12 @@ namespace Typhoon.Workbench.Services
                 summary.Sum = todos.Count(); //汇总待办事项数量
                 summary.CompletedCount = todos.Where(t => t.Status == 1).Count(); //统计完成数量
                 summary.CompletedRatio = (summary.CompletedCount / (double)summary.Sum).ToString("0%"); //统计完成率
-                //summary.MemoeCount = memos.Count();  //汇总备忘录数量
-                //summary.ToDoList = new ObservableCollection<ToDoDto>(Mapper.Map<List<ToDoDto>>(todos.Where(t => t.Status == 0)));
-                //summary.MemoList = new ObservableCollection<MemoDto>(Mapper.Map<List<MemoDto>>(memos));
+                summary.MemoCount = memos.Count;  //汇总备忘录数量
                 summary.ToDoList = new ObservableCollection<ToDo>(todos);
+                summary.MemoList = new ObservableCollection<Memo>(memos);
                 return summary;
             }
-            catch (Exception ex)
+            catch (Exception /*ex*/)
             {
                 //return new ApiResponse(false, "");
                 return null;
@@ -78,9 +79,25 @@ namespace Typhoon.Workbench.Services
 
         }
 
-        public Task<ToDo> UpdateAsync(ToDo entity)
+        public async Task<ToDo> UpdateAsync(ToDo entity)
         {
-            throw new NotImplementedException();
+            try
+            {
+                var toDo = await _dbContext.ToDo.Where(t => t.Id == entity.Id).FirstOrDefaultAsync();
+                
+                toDo.Title = entity.Title;
+                toDo.Content = entity.Content;
+                toDo.Status = entity.Status;
+                toDo.UpdateDate = DateTime.Now;
+
+                if (await _dbContext.SaveChangesAsync() > 0)
+                    return toDo;
+                return null;
+            }
+            catch (Exception /*ex*/)
+            {
+                return null;
+            }
         }
     }
 }

@@ -12,7 +12,7 @@ namespace Typhoon.Workbench.Models
     {
         private int _sum;
         private int _completedCount;
-        private int _memoeCount;
+        private int _memoCount;
         private string _completedRatio;
 
 
@@ -37,10 +37,10 @@ namespace Typhoon.Workbench.Models
         /// <summary>
         /// 备忘录数量
         /// </summary>
-        public int MemoeCount
+        public int MemoCount
         {
-            get { return _memoeCount; }
-            set { SetProperty(ref _memoeCount, value); }
+            get { return _memoCount; }
+            set { SetProperty(ref _memoCount, value); }
         }
 
         /// <summary>

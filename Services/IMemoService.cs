@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Typhoon.Workbench.Models;
 
 namespace Typhoon.Workbench.Services
 {
-    public interface IMemoService
+    public interface IMemoService:IBaseService<Memo>
     {
     }
 }

@@ -12,23 +12,38 @@ using Typhoon.Workbench.Models;
 
 namespace Typhoon.Workbench.ViewModels
 {
-    public class AddToDoViewModel : BindableBase, IDialogHostAware
+    public class AddOrUpdateToDoViewModel : BindableBase, IDialogHostAware
     {
-        public AddToDoViewModel()
+        public string DialogHostName { get; set; }
+        public string DialogTitle { get; set; }
+
+        public DelegateCommand SaveCommand { get; set; }
+        public DelegateCommand CancelCommand { get; set; }
+        public AddOrUpdateToDoViewModel()
         {
             SaveCommand = new DelegateCommand(Save);
             CancelCommand = new DelegateCommand(Cancel);
         }
 
-        private ToDo model;
+        private ToDo _model;
 
         /// <summary>
-        /// 新增或编辑的实体
+        /// 新增或编辑的ToDo实体
         /// </summary>
         public ToDo Model
         {
-            get { return model; }
-            set { model = value; RaisePropertyChanged(); }
+            get { return _model; }
+            set { _model = value; RaisePropertyChanged(); }
+        }
+
+        private bool _canChangeStatus;
+        /// <summary>
+        /// 在编辑状态是否可以更改状态,默认为否。可通过Toggle Button更改状态。
+        /// </summary>
+        public bool CanChangeStatus 
+        {
+            get { return _canChangeStatus; }
+            set { _canChangeStatus = value; RaisePropertyChanged(); }
         }
 
         /// <summary>
@@ -46,7 +61,7 @@ namespace Typhoon.Workbench.ViewModels
         private void Save()
         {
             if (string.IsNullOrWhiteSpace(Model.Title) ||
-                string.IsNullOrWhiteSpace(model.Content)) return;
+                string.IsNullOrWhiteSpace(Model.Content)) return;
 
             if (DialogHost.IsDialogOpen(DialogHostName))
             {
@@ -57,18 +72,20 @@ namespace Typhoon.Workbench.ViewModels
             }
         }
 
-        public string DialogHostName { get; set; }
-        public DelegateCommand SaveCommand { get; set; }
-        public DelegateCommand CancelCommand { get; set; }
-
         public void OnDialogOpened(IDialogParameters parameters)
         {
             if (parameters.ContainsKey("Value"))
             {
                 Model = parameters.GetValue<ToDo>("Value");
+                CanChangeStatus = false;
+                DialogTitle = "编辑待办事项";
             }
             else
+            {
                 Model = new ToDo();
+                CanChangeStatus=true;
+                DialogTitle = "添加待办事项";
+            }
         }
     }
 }

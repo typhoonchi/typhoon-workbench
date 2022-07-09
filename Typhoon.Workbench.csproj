@@ -4,6 +4,7 @@
     <TargetFramework>net6.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>Resources\logo.ico</ApplicationIcon>
+    <StartupObject>Typhoon.Workbench.App</StartupObject>
   </PropertyGroup>
   <ItemGroup>
     <None Remove=".gitattributes" />

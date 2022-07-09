@@ -129,8 +129,9 @@
                         VerticalAlignment="Top"
                         Command="{Binding ExecuteCommand}"
                         CommandParameter="新增待办"
+                        Cursor="Hand"
                         DockPanel.Dock="Right"
-                        Style="{StaticResource MaterialDesignFloatingActionAccentButton}" Cursor="Hand">
+                        Style="{StaticResource MaterialDesignFloatingActionAccentButton}">
                         <materialDesign:PackIcon Kind="Add" />
                     </Button>
                 </DockPanel>
@@ -150,11 +151,19 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <DockPanel MaxHeight="80" LastChildFill="False">
+                                <materialDesign:PopupBox DockPanel.Dock="Right" HorizontalAlignment="Right" Panel.ZIndex="1">
+                                    <Button
+                                        Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}"
+                                        Content="删除" />
+                                </materialDesign:PopupBox>
                                 <ToggleButton
-                                    Command="{Binding DataContext.ToDoCompltedCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ItemsControl}}"
+                                    Command="{Binding DataContext.ChangeToDoStatusCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ItemsControl}}"
                                     CommandParameter="{Binding}"
-                                    DockPanel.Dock="Right"
+                                    DockPanel.Dock="Right" Margin="10"
                                     IsChecked="{Binding Status, Converter={StaticResource intToBool}}" />
+
+                                
                                 <StackPanel>
                                     <TextBlock
                                         FontSize="16"

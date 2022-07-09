@@ -13,6 +13,7 @@ using Typhoon.Workbench.Services;
 using Typhoon.Workbench.Models;
 using System.Collections.ObjectModel;
 using Prism.Services.Dialogs;
+using Typhoon.Workbench.Common.Extensions;
 
 namespace Typhoon.Workbench.ViewModels
 {
@@ -22,75 +23,181 @@ namespace Typhoon.Workbench.ViewModels
         private readonly IMemoService _memoService;
         private readonly IDialogHostService _dialogHostService;
         private readonly IRegionManager _regionManager;
+        public DelegateCommand<string> ExecuteCommand { get; private set; }
+        //public DelegateCommand<ToDo> SelectedCommand { get; private set; }
+        public DelegateCommand<ToDo> DeleteCommand { get; private set; }
+        public DelegateCommand<ToDo> EditToDoCommand { get; private set; }
+        public DelegateCommand<ToDo> ChangeToDoStatusCommand { get; private set; }
+        public DelegateCommand<Memo> EditMemoCommand { get; private set; }
+        public DelegateCommand<TaskBar> NavigateCommand { get; private set; }
 
         public IndexViewModel(IContainerProvider containerProvider, IDialogHostService dialogHostService) : base(containerProvider)
         {
-            Title = $"愉快的一天 {DateTime.Now.GetDateTimeFormats('D')[1].ToString()}";
+            Title = $"{DateTime.Now.GetDateTimeFormats('D')[1].ToString()}";
             CreateTaskBars();
             _toDoService = containerProvider.Resolve<IToDoService>();
             _dialogHostService = containerProvider.Resolve<IDialogHostService>();
-            _memoService = containerProvider.Resolve<MemoService>();
-            _regionManager = containerProvider.Resolve<RegionManager>();
+            _memoService = containerProvider.Resolve<IMemoService>();
+            _regionManager = containerProvider.Resolve<IRegionManager>();
 
             ExecuteCommand = new DelegateCommand<string>(Execute);
+            EditMemoCommand = new DelegateCommand<Memo>(AddOrUpdateMemo);
+            EditToDoCommand = new DelegateCommand<ToDo>(AddOrUpdateToDo);
+            ChangeToDoStatusCommand = new DelegateCommand<ToDo>(ChangeToDoStatus);
+            NavigateCommand = new DelegateCommand<TaskBar>(Navigate);
         }
 
+        private void Navigate(TaskBar taskBar)
+        {
+            if (string.IsNullOrEmpty(taskBar.Target))
+                return;
+            NavigationParameters keyValuePairs = new NavigationParameters();
+            if (taskBar.Target == "已完成")
+            {
+                keyValuePairs.Add("Value", 1);
+            }
+            _regionManager.Regions[PrismManager.MainViewRegionName].RequestNavigate(taskBar.Target, keyValuePairs);
+        }
         private void Execute(string obj)
         {
             switch (obj)
             {
-                case "新增待办": AddOrUpdateToDoAsync(null); break;
-                case "新增备忘录": AddMemoAsync(null); break;
+                case "新增待办": AddOrUpdateToDo(null); break;
+                case "新增备忘录": AddOrUpdateMemo(null); break;
             }
         }
 
-        private async void AddMemoAsync(ToDo toDo)
+        private async void AddOrUpdateMemo(Memo memo)
         {
-            AddOrUpdateToDoAsync(toDo);
-        }
+            DialogParameters dialogParam = new();
+            if (memo != null)
+            {
+                var model = new Memo();
+                model.Id = memo.Id;
+                model.Title = memo.Title;
+                model.Content = memo.Content;
+                model.UpdateDate = memo.UpdateDate;
+                model.CreateDate = memo.CreateDate;
+                dialogParam.Add("Value", model);
+            }
 
-        private async void AddOrUpdateToDoAsync(ToDo toDo)
-        {
-            DialogParameters dlgParam = new();
-            if (toDo != null)
-                dlgParam.Add("Value", toDo);
-
-            var dialogResult = await _dialogHostService.ShowDialog("AddToDoView", dlgParam);
+            var dialogResult = await _dialogHostService.ShowDialog("AddOrUpdateMemoView", dialogParam);
             if (dialogResult.Result == ButtonResult.OK)
             {
                 try
                 {
                     UpdateLoading(true);
-                    var todo = dialogResult.Parameters.GetValue<ToDo>("Value");
-                    if (todo.Id > 0)
+                    var memoFromDialog = dialogResult.Parameters.GetValue<Memo>("Value");
+                    if (memoFromDialog.Id > 0)
                     {
-                        var updateResult = await _toDoService.UpdateAsync(todo);
+                        var updateResult = await _memoService.UpdateAsync(memoFromDialog);
                         if (updateResult is not null)
                         {
-                            var todoModel = _summary.ToDoList.FirstOrDefault(t => t.Id.Equals(todo.Id));
-                            if (todoModel != null)
+                            var memoModel = _summary.MemoList.FirstOrDefault(t => t.Id.Equals(memoFromDialog.Id));
+                            if (memoModel != null)
                             {
-                                todoModel.Title = todo.Title;
-                                todoModel.Content = todo.Content;
+                                memoModel.Title = updateResult.Title;
+                                memoModel.Content = updateResult.Content;
                             }
                         }
                     }
                     else
                     {
-                        var addResult = await _toDoService.AddAsync(todo);
+                        var addResult = await _memoService.AddAsync(memoFromDialog);
                         if (addResult is not null)
                         {
-                            _summary.Sum += 1;
-                            _summary.ToDoList.Add(addResult);
-                            _summary.CompletedRatio = (_summary.CompletedCount / (double)_summary.Sum).ToString("0%");
-                            this.Refresh();
+                            _summary.MemoList.Add(addResult);
+                            _summary.MemoCount = _summary.MemoList.Count;
+                            this.TaskBarsContentRefresh();
                         }
                     }
                 }
                 finally
                 {
                     UpdateLoading(false);
+                    TaskBarsContentRefresh();
                 }
+            }
+        }
+
+        private async void AddOrUpdateToDo(ToDo toDo)
+        {
+            DialogParameters dialogParam = new();
+            if (toDo != null)
+            {
+                var model = new ToDo();
+                model.Id = toDo.Id;
+                model.Title = toDo.Title;
+                model.Content=toDo.Content;
+                model.UpdateDate = toDo.UpdateDate; 
+                model.CreateDate = toDo.CreateDate;
+                dialogParam.Add("Value", model);
+            }
+
+            var dialogResult = await _dialogHostService.ShowDialog("AddOrUpdateToDoView", dialogParam);
+            if (dialogResult.Result == ButtonResult.OK)
+            {
+                try
+                {
+                    UpdateLoading(true);
+                    var toDoFromDialog = dialogResult.Parameters.GetValue<ToDo>("Value");
+                    if (toDoFromDialog.Id > 0)
+                    {
+                        var updateResult = await _toDoService.UpdateAsync(toDoFromDialog);
+                        if (updateResult is not null)
+                        {
+                            var todoModel = _summary.ToDoList.FirstOrDefault(t => t.Id.Equals(toDoFromDialog.Id));
+                            if (todoModel != null)
+                            {
+                                todoModel.Title = updateResult.Title;
+                                todoModel.Content = updateResult.Content;
+                                todoModel.UpdateDate = updateResult.UpdateDate;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        var addResult = await _toDoService.AddAsync(toDoFromDialog);
+                        if (addResult is not null)
+                        {
+                            _summary.ToDoList.Add(addResult);
+                            _summary.Sum = _summary.ToDoList.Count;
+                            _summary.CompletedCount = _summary.ToDoList.Where(t => t.Status == 1).ToList().Count;
+                            _summary.CompletedRatio = (_summary.CompletedCount / (double)_summary.Sum).ToString("0%");
+                            this.TaskBarsContentRefresh();
+                        }
+                    }
+                }
+                finally
+                {
+                    UpdateLoading(false);
+                    TaskBarsContentRefresh();
+                }
+            }
+        }
+
+        private async void ChangeToDoStatus(ToDo toDo)
+        {
+            try
+            {
+                UpdateLoading(true);
+                var updateResult = await _toDoService.UpdateAsync(toDo);
+                if (updateResult is not null)
+                {
+                    var todo = _summary.ToDoList.FirstOrDefault(t => t.Id.Equals(toDo.Id));
+                    if (todo != null)
+                    {
+                        //_summary.ToDoList.Remove(todo);
+                        _summary.CompletedCount =_summary.ToDoList.Where(t => t.Status == 1).ToList().Count; ;
+                        _summary.CompletedRatio = (_summary.CompletedCount / (double)_summary.Sum).ToString("0%");
+                        this.TaskBarsContentRefresh();
+                    }
+                    //aggregator.SendMessage("已完成!");
+                }
+            }
+            finally
+            {
+                UpdateLoading(false);
             }
         }
         public override async void OnNavigatedTo(NavigationContext navigationContext)
@@ -99,21 +206,11 @@ namespace Typhoon.Workbench.ViewModels
             if (summaryResult is not null)
             {
                 Summary = summaryResult;
-                Refresh();
+                TaskBarsContentRefresh();
             }
             base.OnNavigatedTo(navigationContext);
         }
 
-        public DelegateCommand<string> ExecuteCommand { get; private set; }
-        public DelegateCommand<ToDo> SelectedCommand { get; private set; }
-        public DelegateCommand<ToDo> DeleteCommand { get; private set; }
-
-        private ObservableCollection<ToDo> _toDoDtos;
-        public ObservableCollection<ToDo> ToDoDtos
-        {
-            get { return _toDoDtos; }
-            set { SetProperty(ref _toDoDtos, value); }
-        }
         private string _title;
         /// <summary>
         /// 标题
@@ -167,12 +264,12 @@ namespace Typhoon.Workbench.ViewModels
             TaskBars.Add(new TaskBar() { Icon = "PlaylistStar", Title = "备忘录", Color = "#FFFFA000", Target = "MemoView" });
         }
 
-        private void Refresh()
+        private void TaskBarsContentRefresh()
         {
             TaskBars[0].Content = _summary.Sum.ToString();
             TaskBars[1].Content = _summary.CompletedCount.ToString();
             TaskBars[2].Content = _summary.CompletedRatio;
-            TaskBars[3].Content = _summary.MemoeCount.ToString();
+            TaskBars[3].Content = _summary.MemoCount.ToString();
         }
     }
 }

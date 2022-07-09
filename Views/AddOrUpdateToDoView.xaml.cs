@@ -16,11 +16,11 @@ using System.Windows.Shapes;
 namespace Typhoon.Workbench.Views
 {
     /// <summary>
-    /// AddToDoView.xaml 的交互逻辑
+    /// AddOrUpdateToDoView.xaml 的交互逻辑
     /// </summary>
-    public partial class AddToDoView : UserControl
+    public partial class AddOrUpdateToDoView : UserControl
     {
-        public AddToDoView()
+        public AddOrUpdateToDoView()
         {
             InitializeComponent();
         }

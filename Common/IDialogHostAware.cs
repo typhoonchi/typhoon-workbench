@@ -16,6 +16,11 @@ namespace Typhoon.Workbench.Common
         string DialogHostName { get; set; }
 
         /// <summary>
+        /// 对话框标题
+        /// </summary>
+        string DialogTitle { get; set; }
+
+        /// <summary>
         /// 打开过程中执行
         /// </summary>
         /// <param name="parameters"></param>
