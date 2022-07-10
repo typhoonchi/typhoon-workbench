@@ -13,7 +13,7 @@ namespace Typhoon.Workbench.Services
 
         Task<TEntity> UpdateAsync(TEntity entity);
 
-        Task<bool> DeleteAsync(int id);
+        Task<TEntity> DeleteAsync(int id);
 
         Task<TEntity> GetFirstOfDefaultAsync(int id);
 

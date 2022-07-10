@@ -44,6 +44,7 @@ namespace Typhoon.Workbench.ViewModels
             EditMemoCommand = new DelegateCommand<Memo>(AddOrUpdateMemo);
             EditToDoCommand = new DelegateCommand<ToDo>(AddOrUpdateToDo);
             ChangeToDoStatusCommand = new DelegateCommand<ToDo>(ChangeToDoStatus);
+            DeleteCommand = new DelegateCommand<ToDo>(DeleteToDo);
             NavigateCommand = new DelegateCommand<TaskBar>(Navigate);
         }
 
@@ -141,6 +142,7 @@ namespace Typhoon.Workbench.ViewModels
                 {
                     UpdateLoading(true);
                     var toDoFromDialog = dialogResult.Parameters.GetValue<ToDo>("Value");
+                    // Update
                     if (toDoFromDialog.Id > 0)
                     {
                         var updateResult = await _toDoService.UpdateAsync(toDoFromDialog);
@@ -152,9 +154,11 @@ namespace Typhoon.Workbench.ViewModels
                                 todoModel.Title = updateResult.Title;
                                 todoModel.Content = updateResult.Content;
                                 todoModel.UpdateDate = updateResult.UpdateDate;
+                                Aggregator.SendMessage($"待办事项{todoModel.Title}已更新!");
                             }
                         }
                     }
+                    // Add
                     else
                     {
                         var addResult = await _toDoService.AddAsync(toDoFromDialog);
@@ -165,6 +169,7 @@ namespace Typhoon.Workbench.ViewModels
                             _summary.CompletedCount = _summary.ToDoList.Where(t => t.Status == 1).ToList().Count;
                             _summary.CompletedRatio = (_summary.CompletedCount / (double)_summary.Sum).ToString("0%");
                             this.TaskBarsContentRefresh();
+                            Aggregator.SendMessage($"新增待办事项{addResult.Title}!");
                         }
                     }
                 }
@@ -191,8 +196,37 @@ namespace Typhoon.Workbench.ViewModels
                         _summary.CompletedCount =_summary.ToDoList.Where(t => t.Status == 1).ToList().Count; ;
                         _summary.CompletedRatio = (_summary.CompletedCount / (double)_summary.Sum).ToString("0%");
                         this.TaskBarsContentRefresh();
+                        if(todo.Status == 1)
+                            Aggregator.SendMessage($"待办事项{todo.Title}已完成!");
+                        else
+                            Aggregator.SendMessage($"待办事项{todo.Title}未完成!");
                     }
-                    //aggregator.SendMessage("已完成!");
+                    
+                }
+            }
+            finally
+            {
+                UpdateLoading(false);
+            }
+        }
+
+        private async void DeleteToDo(ToDo toDo)
+        {
+            try
+            {
+                var dialogResult = await _dialogHostService.Question("提示", $"确认删除待办事项:{toDo.Title} ?");
+                if (dialogResult.Result != Prism.Services.Dialogs.ButtonResult.OK) return;
+
+                UpdateLoading(true);
+                var deleteResult = await _toDoService.DeleteAsync(toDo.Id);
+                if (deleteResult is not null)
+                {
+                    _summary.ToDoList.Remove(deleteResult);
+                    _summary.Sum = _summary.ToDoList.Count;
+                    _summary.CompletedCount = _summary.ToDoList.Where(t => t.Status == 1).ToList().Count; ;
+                    _summary.CompletedRatio = (_summary.CompletedCount / (double)_summary.Sum).ToString("0%");
+                    this.TaskBarsContentRefresh();
+                    Aggregator.SendMessage($"待办事项{toDo.Title}已删除!");
                 }
             }
             finally

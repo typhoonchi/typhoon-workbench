@@ -14,7 +14,7 @@ namespace Typhoon.Workbench.Services
             throw new NotImplementedException();
         }
 
-        public Task<bool> DeleteAsync(int id)
+        public Task<TEntity> DeleteAsync(int id)
         {
             throw new NotImplementedException();
         }

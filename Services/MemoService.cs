@@ -28,7 +28,7 @@ namespace Typhoon.Workbench.Services
             return model;
         }
 
-        public Task<bool> DeleteAsync(int id)
+        public Task<Memo> DeleteAsync(int id)
         {
             throw new NotImplementedException();
         }

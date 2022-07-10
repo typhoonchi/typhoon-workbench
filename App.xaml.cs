@@ -41,6 +41,8 @@ namespace Typhoon.Workbench
             containerRegistry.RegisterForNavigation<IndexView>();
             containerRegistry.RegisterForNavigation<ToDoView>();
             containerRegistry.RegisterForNavigation<MemoView>();
+            containerRegistry.RegisterForNavigation<MessageView>();
+
         }
     }
 }

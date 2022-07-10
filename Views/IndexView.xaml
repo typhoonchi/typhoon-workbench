@@ -151,19 +151,24 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <DockPanel MaxHeight="80" LastChildFill="False">
-                                <materialDesign:PopupBox DockPanel.Dock="Right" HorizontalAlignment="Right" Panel.ZIndex="1">
+                                <materialDesign:PopupBox
+                                    HorizontalAlignment="Right"
+                                    Panel.ZIndex="1"
+                                    DockPanel.Dock="Right">
                                     <Button
                                         Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ItemsControl}}"
                                         CommandParameter="{Binding}"
                                         Content="删除" />
                                 </materialDesign:PopupBox>
                                 <ToggleButton
+                                    Margin="10"
                                     Command="{Binding DataContext.ChangeToDoStatusCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ItemsControl}}"
                                     CommandParameter="{Binding}"
-                                    DockPanel.Dock="Right" Margin="10"
-                                    IsChecked="{Binding Status, Converter={StaticResource intToBool}}" />
+                                    Content="{materialDesign:PackIcon Kind=CheckboxBlankCircleOutline}"
+                                    DockPanel.Dock="Right"
+                                    IsChecked="{Binding Status, Converter={StaticResource intToBool}}"
+                                    Style="{StaticResource MaterialDesignActionAccentToggleButton}" />
 
-                                
                                 <StackPanel>
                                     <TextBlock
                                         FontSize="16"

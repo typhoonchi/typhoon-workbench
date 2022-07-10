@@ -30,9 +30,21 @@ namespace Typhoon.Workbench.Services
             return model;
         }
 
-        public Task<bool> DeleteAsync(int id)
+        public async Task<ToDo> DeleteAsync(int id)
         {
-            throw new NotImplementedException();
+            try
+            {
+                var toDo = await _dbContext.ToDo.Where(t => t.Id == id).FirstOrDefaultAsync();
+                _dbContext.ToDo.Remove(toDo);
+                if (await _dbContext.SaveChangesAsync() > 0)
+                    return toDo;
+                return null;
+            }
+            catch (Exception /*ex*/)
+            {
+                return null;
+            }
+
         }
 
         public Task<List<ToDo>> GetAllAsync(PagingParameter parameter)
