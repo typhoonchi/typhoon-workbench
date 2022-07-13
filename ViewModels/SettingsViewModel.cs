@@ -1,4 +1,5 @@
 ﻿using Prism.Commands;
+using Prism.Ioc;
 using Prism.Mvvm;
 using Prism.Regions;
 using System;
@@ -12,17 +13,18 @@ using Typhoon.Workbench.Common.Extensions;
 
 namespace Typhoon.Workbench.ViewModels
 {
-    public class SettingsViewModel:BindableBase
+    public class SettingsViewModel:NavigationViewModel
     {
-        public DelegateCommand<MenuBar> NavigateCommand;
+        public DelegateCommand<MenuBar> NavigateCommand { get; set; } 
         private readonly IRegionManager _regionManager;
 
-        public SettingsViewModel(IRegionManager regionManager)
+        public SettingsViewModel(IRegionManager regionManager, IContainerProvider containerProvider):base(containerProvider)
         {
             _regionManager = regionManager;
-            NavigateCommand = new(Navigate);
+            NavigateCommand = new DelegateCommand<MenuBar>(Navigate);
             MenuBars = new();
             CreateMenuBars();
+            
         }
 
         private void Navigate(MenuBar obj)
@@ -31,6 +33,12 @@ namespace Typhoon.Workbench.ViewModels
                 return;
 
             _regionManager.Regions[PrismManager.SettingsViewRegionName].RequestNavigate(obj.NameSpace);
+        }
+
+        public override void OnNavigatedTo(NavigationContext navigationContext)
+        {
+            _regionManager.Regions[PrismManager.SettingsViewRegionName].RequestNavigate("SkinView");
+            base.OnNavigatedTo(navigationContext);
         }
 
         private ObservableCollection<MenuBar> menuBars;
@@ -44,8 +52,8 @@ namespace Typhoon.Workbench.ViewModels
         private void CreateMenuBars()
         {
             MenuBars.Add(new MenuBar() { Icon = "Palette", Title = "个性化", NameSpace = "SkinView" });
-            MenuBars.Add(new MenuBar() { Icon = "Cog", Title = "系统设置", NameSpace = "" });
-            MenuBars.Add(new MenuBar() { Icon = "Information", Title = "关于更多", NameSpace = "AboutView" });
+            MenuBars.Add(new MenuBar() { Icon = "Cog", Title = "系统设置", NameSpace = "SkinView" });
+            MenuBars.Add(new MenuBar() { Icon = "Information", Title = "关于更多", NameSpace = "SkinView" });
         }
     }
 }

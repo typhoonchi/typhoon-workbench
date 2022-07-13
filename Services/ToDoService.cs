@@ -12,7 +12,7 @@ namespace Typhoon.Workbench.Services
 {
     public class ToDoService : IToDoService
     {
-        private WorkbenchDbContext _dbContext { get; set; }   
+        private WorkbenchDbContext _dbContext { get; set; }
         public ToDoService()
         {
             _dbContext = new();
@@ -47,19 +47,52 @@ namespace Typhoon.Workbench.Services
 
         }
 
-        public Task<List<ToDo>> GetAllAsync(PagingParameter parameter)
+        public async Task<List<ToDo>> GetAllAsync(PagingParameter parameter)
         {
-            throw new NotImplementedException();
+            {
+                try
+                {
+                    var toDos = await _dbContext.ToDo.ToListAsync();
+                    return toDos;
+                }
+                catch
+                {
+                    return null;
+                }
+            }
         }
 
-        public Task<List<ToDo>> GetAllFilterAsync(PagingParameter parameter, int status)
+        public async Task<List<ToDo>> GetAllFilterAsync(PagingParameter parameter, int status)
         {
-            throw new NotImplementedException();
+            if (status < 0)
+            {
+                return await GetAllAsync(parameter);
+            }
+            else
+            {
+                try
+                {
+                    var toDos = await _dbContext.ToDo.Where(t => t.Status == status).ToListAsync();
+                    return toDos;
+                }
+                catch
+                {
+                    return null;
+                }
+            }
         }
 
-        public Task<ToDo> GetFirstOfDefaultAsync(int id)
+        public async Task<ToDo> GetFirstOfDefaultAsync(int id)
         {
-            throw new NotImplementedException();
+            try
+            {
+                var toDo = await _dbContext.ToDo.Where(t => t.Id == id).FirstOrDefaultAsync();
+                return toDo;
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         public async Task<Summary> SummaryAsync()
@@ -67,7 +100,7 @@ namespace Typhoon.Workbench.Services
             try
             {
                 //待办事项结果
-                var todos = await _dbContext.ToDo.ToListAsync();
+                var todos = await _dbContext.ToDo.Where(t => t.Status == 0).ToListAsync();
                 var memos = await _dbContext.Memo.ToListAsync();
 
                 //备忘录结果
@@ -96,7 +129,7 @@ namespace Typhoon.Workbench.Services
             try
             {
                 var toDo = await _dbContext.ToDo.Where(t => t.Id == entity.Id).FirstOrDefaultAsync();
-                
+
                 toDo.Title = entity.Title;
                 toDo.Content = entity.Content;
                 toDo.Status = entity.Status;

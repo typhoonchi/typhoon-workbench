@@ -42,7 +42,10 @@ namespace Typhoon.Workbench
             containerRegistry.RegisterForNavigation<ToDoView>();
             containerRegistry.RegisterForNavigation<MemoView>();
             containerRegistry.RegisterForNavigation<MessageView>();
-            containerRegistry.RegisterForNavigation<SettingsView>();
+            containerRegistry.RegisterForNavigation<SettingsView, SettingsViewModel>();
+            containerRegistry.RegisterForNavigation<SkinView>();
+            containerRegistry.RegisterForNavigation<SystemSettingView>();
+
 
         }
     }

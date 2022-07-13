@@ -24,7 +24,7 @@
             Text="设置" />
 
         <Border BorderBrush="#DDDDDD" BorderThickness="0,0,0,0.3" />
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="1" Margin="50">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="200" />
                 <ColumnDefinition />
@@ -33,7 +33,7 @@
             <ListBox
                 x:Name="menuBar"
                 ItemContainerStyle="{StaticResource MenuListBoxItemStyle}"
-                ItemsSource="{Binding MenuBars}" >
+                ItemsSource="{Binding MenuBars}">
                 <i:Interaction.Triggers>
                     <i:EventTrigger EventName="SelectionChanged">
                         <i:InvokeCommandAction Command="{Binding NavigateCommand}" CommandParameter="{Binding ElementName=menuBar, Path=SelectedItem}" />
@@ -42,13 +42,16 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Background="Transparent" Orientation="Horizontal">
-                            <md:PackIcon Kind="{Binding Icon}" Margin="15,0" />
-                            <TextBlock Text="{Binding Title}" Margin="10,0"/>
+                            <md:PackIcon Margin="15,0" Kind="{Binding Icon}" />
+                            <TextBlock Margin="10,0" Text="{Binding Title}" />
                         </StackPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
+            <ContentControl
+                Grid.Column="1"
+                Margin="10,0"
+                prism:RegionManager.RegionName="{x:Static ext:PrismManager.SettingsViewRegionName}" />
         </Grid>
-
     </Grid>
 </UserControl>
