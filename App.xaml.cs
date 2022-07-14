@@ -5,6 +5,8 @@ using Typhoon.Workbench.Views;
 using Typhoon.Workbench.Common;
 using Typhoon.Workbench.Services;
 using Typhoon.Workbench.ViewModels;
+using System.Threading;
+using System;
 
 namespace Typhoon.Workbench
 {
@@ -13,6 +15,7 @@ namespace Typhoon.Workbench
     /// </summary>
     public partial class App : PrismApplication
     {
+        private static Mutex _mutex;
         protected override Window CreateShell()
         {
             return Container.Resolve<MainView>();
@@ -20,6 +23,13 @@ namespace Typhoon.Workbench
 
         protected override void OnInitialized()
         {
+            _mutex = new Mutex(true, "Typhoon.Workbench", out bool ret);
+            if (!ret)
+            {
+                //MessageBox.Show("Workbench 已运行！");
+                Environment.Exit(0);
+            }
+
             if (App.Current.MainWindow.DataContext is IConfigureService service)
             {
                 service.Configure();
@@ -31,8 +41,8 @@ namespace Typhoon.Workbench
 
         protected override void RegisterTypes(IContainerRegistry containerRegistry)
         {
-            containerRegistry.Register<IToDoService,ToDoService>();
-            containerRegistry.Register<IMemoService,MemoService>();
+            containerRegistry.Register<IToDoService, ToDoService>();
+            containerRegistry.Register<IMemoService, MemoService>();
             containerRegistry.Register<IDialogHostService, DialogHostService>();
 
             containerRegistry.RegisterForNavigation<AddOrUpdateToDoView, AddOrUpdateToDoViewModel>();

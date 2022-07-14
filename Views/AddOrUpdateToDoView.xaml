@@ -44,7 +44,8 @@
                 Margin="20,0"
                 md:HintAssist.Hint="请输入待办概要"
                 DockPanel.Dock="Top"
-                Text="{Binding Model.Title}" />
+                FontWeight="Bold"
+                Text="{Binding Model.Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
             <TextBox
                 MinHeight="100"
@@ -52,8 +53,9 @@
                 md:HintAssist.Hint="请输入待办内容"
                 AcceptsReturn="True"
                 DockPanel.Dock="Top"
-                Text="{Binding Model.Content}"
-                TextWrapping="Wrap" />
+                Text="{Binding Model.Content, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                TextWrapping="Wrap"
+                />
         </DockPanel>
 
         <StackPanel
@@ -65,8 +67,9 @@
                 Margin="0,0,10,0"
                 Command="{Binding CancelCommand}"
                 Content="取消"
+                IsCancel="True"
                 Style="{StaticResource MaterialDesignOutlinedButton}" />
-            <Button Command="{Binding SaveCommand}" Content="确定" />
+            <Button Command="{Binding SaveCommand}" Content="确定"  IsDefault="True"/>
         </StackPanel>
     </Grid>
 </UserControl>

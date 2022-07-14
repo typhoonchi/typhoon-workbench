@@ -5,6 +5,7 @@
     <UseWPF>true</UseWPF>
     <ApplicationIcon>Resources\logo.ico</ApplicationIcon>
     <StartupObject>Typhoon.Workbench.App</StartupObject>
+    <UseWindowsForms>True</UseWindowsForms>
   </PropertyGroup>
   <ItemGroup>
     <None Remove=".gitattributes" />
@@ -12,7 +13,9 @@
     <None Remove="Resources\user.jpg" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Resources\logo.ico" />
+    <Content Include="Resources\logo.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Resources\user.jpg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>

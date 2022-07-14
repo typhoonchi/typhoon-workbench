@@ -12,7 +12,7 @@ namespace Typhoon.Workbench.Services
 {
     public class ToDoService : IToDoService
     {
-        private WorkbenchDbContext _dbContext { get; set; }
+        private readonly WorkbenchDbContext _dbContext;
         public ToDoService()
         {
             _dbContext = new();
@@ -52,8 +52,14 @@ namespace Typhoon.Workbench.Services
             {
                 try
                 {
-                    var toDos = await _dbContext.ToDo.ToListAsync();
-                    return toDos;
+                    if (string.IsNullOrEmpty(parameter?.Search))
+                    {
+                        return await _dbContext.ToDo.ToListAsync();
+                    }
+                    else
+                    {
+                        return await _dbContext.ToDo.Where(t=>t.Title.Contains(parameter.Search)).ToListAsync();
+                    }
                 }
                 catch
                 {
@@ -64,22 +70,13 @@ namespace Typhoon.Workbench.Services
 
         public async Task<List<ToDo>> GetAllFilterAsync(PagingParameter parameter, int status)
         {
-            if (status < 0)
+            var toDos = await GetAllAsync(parameter);
+            if(status >=0)
             {
-                return await GetAllAsync(parameter);
+                return toDos.Where(t => t.Status == status).ToList();
             }
-            else
-            {
-                try
-                {
-                    var toDos = await _dbContext.ToDo.Where(t => t.Status == status).ToListAsync();
-                    return toDos;
-                }
-                catch
-                {
-                    return null;
-                }
-            }
+
+            return toDos;
         }
 
         public async Task<ToDo> GetFirstOfDefaultAsync(int id)

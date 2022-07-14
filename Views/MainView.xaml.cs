@@ -1,4 +1,6 @@
 ﻿using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Forms;
 using System.Windows.Input;
 using Prism.Events;
 using Typhoon.Workbench.Common.Extensions;
@@ -11,10 +13,12 @@ namespace Typhoon.Workbench.Views
     public partial class MainView : Window
     {
         //private readonly IDialogHostService dialogHostService;
+        private NotifyIcon _notifyIcon = null;
 
         public MainView(IEventAggregator eventAggregator)
         {
             InitializeComponent();
+            InitializeNotifyIcon();
 
             Snackbar.MessageQueue.Enqueue("Welcome back to workbench!");
             eventAggregator.RegisterMessage(args =>
@@ -30,7 +34,13 @@ namespace Typhoon.Workbench.Views
                 else
                     this.WindowState = WindowState.Maximized;
             };
-            btnClose.Click += (s, e) => { this.Close(); };
+            btnClose.Click += (s, e) =>
+            {
+                //this.Close(); 
+                //minimize to sys tray instead
+                WindowState = WindowState.Minimized;
+                ShowInTaskbar = false;
+            };
             ColorZone.MouseMove += (s, e) =>
             {
                 if (e.LeftButton == MouseButtonState.Pressed)
@@ -47,6 +57,42 @@ namespace Typhoon.Workbench.Views
             {
                 drawerHost.IsLeftDrawerOpen = false;
             };
+            _notifyIcon.MouseClick += (s, e) =>
+            {
+                if (e.Button == MouseButtons.Left)
+                {
+                    if (WindowState == WindowState.Minimized)
+                    {
+                        WindowState = WindowState.Normal;
+                        ShowInTaskbar = true;
+                        Activate();
+                    }
+                    else
+                    {
+                        WindowState = WindowState.Minimized;
+                        ShowInTaskbar = false;
+                    }
+                }
+                else if(e.Button == MouseButtons.Right)
+                {
+                    MenuItem menuItemExit = new();
+                    menuItemExit.Header = "退出";
+                    menuItemExit.Click += (s, e) => { this.Close(); };
+                    ContextMenu notifyIconMenu = new ContextMenu();
+                    notifyIconMenu.Items.Add(menuItemExit);
+                    notifyIconMenu.IsOpen = true;
+                }
+            };
+
+        }
+
+        private void InitializeNotifyIcon()
+        {
+            _notifyIcon = new();
+            _notifyIcon.Icon = new System.Drawing.Icon("Resources/logo.ico");
+            _notifyIcon.Text = "Workbench";
+            _notifyIcon.Visible = true;
+
         }
     }
 }

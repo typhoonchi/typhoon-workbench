@@ -53,9 +53,9 @@ namespace Typhoon.Workbench.ViewModels
             if (string.IsNullOrEmpty(taskBar.Target))
                 return;
             NavigationParameters keyValuePairs = new NavigationParameters();
-            if (taskBar.Target == "已完成")
+            if (taskBar.Title == "已完成")
             {
-                keyValuePairs.Add("Value", 1);
+                keyValuePairs.Add("Value", 2); // In ToDoView, Combox已完成的筛选序号为2
             }
             _regionManager.Regions[PrismManager.MainViewRegionName].RequestNavigate(taskBar.Target, keyValuePairs);
         }
