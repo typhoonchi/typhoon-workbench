@@ -36,6 +36,50 @@ namespace Typhoon.Workbench.ViewModels
             set { _model = value; RaisePropertyChanged(); }
         }
 
+        private string _date;
+        public string Date
+        {
+            get { return _date; }
+            set
+            {
+                string tmp = value + " " + Time;
+                if (DateTime.TryParse(tmp, out DateTime result))
+                {
+                    SetProperty(ref _date, result.ToString("yyyy-MM-dd"));
+                    Time = result.ToString("HH:mm");
+                    Model.PlannedDate = result;
+                }
+                else
+                {
+                    result = (Model.PlannedDate>DateTime.MinValue)?Model.PlannedDate:DateTime.Now;
+                    SetProperty(ref _date, result.ToString("yyyy-MM-dd"));
+                    Time = result.ToString("HH:mm");
+                    Model.PlannedDate = result;
+                }
+            }
+        }
+
+        private string _time;
+        public string Time
+        {
+            get { return _time; }
+            set
+            {
+                string tmp = Date + " " + value;
+                if (DateTime.TryParse(tmp, out DateTime result))
+                {
+                    SetProperty(ref _time, result.ToString("HH:mm"));
+                    Model.PlannedDate = result;
+                }
+                else
+                {
+                    result = (Model.PlannedDate > DateTime.MinValue) ? Model.PlannedDate : DateTime.Now;
+                    SetProperty(ref _time, result.ToString("HH:mm"));
+                    Model.PlannedDate = result;
+                }
+            }
+        }
+
         private bool _canChangeStatus;
         /// <summary>
         /// 在编辑状态是否可以更改状态,默认为否。可通过Toggle Button更改状态。

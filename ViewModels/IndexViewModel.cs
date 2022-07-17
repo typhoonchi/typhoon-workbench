@@ -335,6 +335,9 @@ namespace Typhoon.Workbench.ViewModels
             {
                 if (toDo.PlannedDate <= DateTime.Now)
                     return;
+                //超过24小时，不设提醒
+                if (toDo.PlannedDate > DateTime.Now.AddDays(1))
+                    return;
                 if (toDo.AlarmTimer is null)
                 {
                     toDo.AlarmTimer = new();

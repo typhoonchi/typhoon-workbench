@@ -53,56 +53,20 @@
                 DockPanel.Dock="Top"
                 Orientation="Horizontal"
                 Visibility="{Binding Model.EnableAlarm, Converter={StaticResource BooleanToVisibilityConverter}}">
-                <!--<DatePicker Margin="20,0"
-                Name="LocaleDatePicker"
-                Width="120"
-                md:HintAssist.Hint="选择日期"  Text="{Binding Model.PlannedDate,Converter={StaticResource DateTimeToString}}"/>-->
-                <TextBlock Margin="20,10" Text="设置提醒时间：" />
-                <!--<DatePicker
-                    Width="100"
-                     Text="{Binding Model.PlannedDate, Converter={StaticResource DateTimeToString}}"
-                    md:HintAssist.Hint="Pick Date"
-                    md:TextFieldAssist.HasClearButton="True"
-                    Style="{StaticResource MaterialDesignFloatingHintDatePicker}" />-->
-                <TextBox VerticalContentAlignment="Center" Text="{Binding Model.PlannedDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource DateTimeToString}}" />
-                <!--<TextBlock VerticalAlignment="Center" Text="{Binding Model.PlannedDate, StringFormat={}{0:M月d日 HH:mm}}" />-->
-                <!--<Button
-                    Margin="8,0,0,0"
-                    Command="{x:Static md:DialogHost.OpenDialogCommand}"
-                    Content="...">
-                    <Button.CommandParameter>
-                        <Grid Margin="-1">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <StackPanel Grid.Row="0" Orientation="Horizontal">
-                                <Calendar x:Name="CombinedCalendar" Margin="-1,-4,-1,0" />
-                                <md:Clock
-                                    x:Name="CombinedClock"
-                                    DisplayAutomation="ToMinutesOnly"
-                                    Is24Hours="True" />
-                            </StackPanel>
-                            <StackPanel
-                                Grid.Row="1"
-                                Margin="8"
-                                HorizontalAlignment="Right"
-                                Orientation="Horizontal">
-                                <Button
-                                    Command="{x:Static md:DialogHost.CloseDialogCommand}"
-                                    CommandParameter="0"
-                                    Content="CANCEL"
-                                    Style="{StaticResource MaterialDesignFlatButton}" />
-                                <Button
-                                    Command="{x:Static md:DialogHost.CloseDialogCommand}"
-                                    CommandParameter="1"
-                                    Content="OK"
-                                    Style="{StaticResource MaterialDesignFlatButton}" />
-                            </StackPanel>
-                        </Grid>
-                    </Button.CommandParameter>
-                </Button>-->
+
+                <TextBlock Margin="20,15,0,-5" Text="设置提醒时间：" />
+                <DatePicker
+                    x:Name="date"
+                    Margin="10,10"
+                    Text="{Binding Date, Mode=TwoWay}" />
+                <md:TimePicker
+                    x:Name="time"
+                    Margin="5,10"
+                    Is24Hours="True"
+                    Text="{Binding Time, Mode=TwoWay}" />
+                <!--<TextBox VerticalContentAlignment="Center" Text="{Binding Model.PlannedDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource DateTimeToString}}" />-->
             </StackPanel>
+
             <TextBox
                 Margin="20,0"
                 md:HintAssist.Hint="请输入待办概要"
