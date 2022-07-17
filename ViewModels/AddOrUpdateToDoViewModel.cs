@@ -46,6 +46,16 @@ namespace Typhoon.Workbench.ViewModels
             set { _canChangeStatus = value; RaisePropertyChanged(); }
         }
 
+        //private bool _enableAlarm;
+        ///// <summary>
+        ///// 是否启动闹铃弹窗
+        ///// </summary>
+        //public bool EnableAlarm
+        //{
+        //    get { return _enableAlarm; }
+        //    set { SetProperty(ref _enableAlarm, value); }
+        //}
+
         /// <summary>
         /// 取消
         /// </summary>
@@ -77,14 +87,16 @@ namespace Typhoon.Workbench.ViewModels
             if (parameters.ContainsKey("Value"))
             {
                 Model = parameters.GetValue<ToDo>("Value");
-                CanChangeStatus = false;
-                DialogTitle = "编辑待办事项";
-            }
-            else
-            {
-                Model = new ToDo();
-                CanChangeStatus=true;
-                DialogTitle = "添加待办事项";
+                if (Model.Id > 0)
+                {
+                    CanChangeStatus = false;
+                    DialogTitle = "编辑待办事项";
+                }
+                else
+                {
+                    CanChangeStatus = true;
+                    DialogTitle = "添加待办事项";
+                }
             }
         }
     }

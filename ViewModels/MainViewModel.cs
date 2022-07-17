@@ -15,6 +15,7 @@ namespace Typhoon.Workbench.ViewModels
         public DelegateCommand<MenuBar> NavigateCommand { get; private set; }
         public DelegateCommand GoBackCommand { get; private set; }
         public DelegateCommand GoForwardCommand { get; private set; }
+        public DelegateCommand LoginOutCommand { get; private set; }
 
         private string _title = "Typhoon.Workbench";
         private string _userName = AppSession.UserName;
@@ -55,6 +56,12 @@ namespace Typhoon.Workbench.ViewModels
                 {
                     _regionNavigationJournal.GoForward();
                 }
+            });
+
+            LoginOutCommand = new(() =>
+            {
+                App.Current.MainWindow.Close();
+                
             });
             _containerProvider = containerProvider;
             _regionManager = regionManager;

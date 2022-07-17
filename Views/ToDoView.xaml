@@ -15,6 +15,7 @@
     mc:Ignorable="d">
     <UserControl.Resources>
         <cv:IntToVisibilityConverter x:Key="IntToVisibility" />
+        <cv:DateTimeToStringConverter x:Key="DateTimeToString" />
     </UserControl.Resources>
 
     <md:DialogHost>
@@ -46,8 +47,8 @@
                     <TextBox
                         MinHeight="100"
                         Margin="20"
-                        AcceptsReturn="True"
                         md:HintAssist.Hint="请输入待办内容"
+                        AcceptsReturn="True"
                         DockPanel.Dock="Top"
                         Text="{Binding CurrentToDo.Content}"
                         TextWrapping="Wrap" />
@@ -183,14 +184,14 @@
                                                     </Grid.RowDefinitions>
                                                     <StackPanel Margin="10,5" Orientation="Horizontal">
                                                         <TextBlock Text="更新时间：" />
-                                                        <TextBlock Text="{Binding UpdateDate}" />
+                                                        <TextBlock Text="{Binding UpdateDate, StringFormat={}{0:yyyy-MM-dd HH:mm}}" />
                                                     </StackPanel>
                                                     <StackPanel
                                                         Grid.Row="1"
                                                         Margin="10,5"
                                                         Orientation="Horizontal">
                                                         <TextBlock Text="创建时间：" />
-                                                        <TextBlock Text="{Binding CreateDate}" />
+                                                        <TextBlock Text="{Binding CreateDate, StringFormat={}{0:yyyy-MM-dd HH:mm}}" />
                                                     </StackPanel>
                                                 </Grid>
                                             </TextBlock>
@@ -199,7 +200,7 @@
                                                 DockPanel.Dock="Top"
                                                 Text="{Binding Content}"
                                                 TextWrapping="Wrap" />
-                                            
+
 
                                         </DockPanel>
 

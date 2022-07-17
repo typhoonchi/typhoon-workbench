@@ -28,19 +28,52 @@ namespace Typhoon.Workbench.Services
             return model;
         }
 
-        public Task<Memo> DeleteAsync(int id)
+        public async Task<Memo> DeleteAsync(int id)
         {
-            throw new NotImplementedException();
+            try
+            {
+                var memo = await _dbContext.Memo.Where(t => t.Id == id).FirstOrDefaultAsync();
+                _dbContext.Memo.Remove(memo);
+                if (await _dbContext.SaveChangesAsync() > 0)
+                    return memo;
+                return null;
+            }
+            catch (Exception /*ex*/)
+            {
+                return null;
+            }
         }
 
-        public Task<List<Memo>> GetAllAsync(PagingParameter parameter)
+        public async Task<List<Memo>> GetAllAsync(PagingParameter parameter)
         {
-            throw new NotImplementedException();
+            try
+            {
+                if (string.IsNullOrEmpty(parameter?.Search))
+                {
+                    return await _dbContext.Memo.ToListAsync();
+                }
+                else
+                {
+                    return await _dbContext.Memo.Where(t => t.Title.Contains(parameter.Search)).ToListAsync();
+                }
+            }
+            catch
+            {
+                return null;
+            }
         }
 
-        public Task<Memo> GetFirstOfDefaultAsync(int id)
+        public async Task<Memo> GetFirstOfDefaultAsync(int id)
         {
-            throw new NotImplementedException();
+            try
+            {
+                var memo = await _dbContext.Memo.Where(t => t.Id == id).FirstOrDefaultAsync();
+                return memo;
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         public async Task<Memo> UpdateAsync(Memo entity)

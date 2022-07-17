@@ -25,6 +25,9 @@ namespace Typhoon.Workbench.Services
             model.Status = entity.Status;
             model.CreateDate = DateTime.Now;
             model.UpdateDate = DateTime.Now;
+            model.PlannedDate = entity.PlannedDate;
+            model.CompletedDate = entity.CompletedDate;
+            model.EnableAlarm = entity.EnableAlarm;
             _dbContext.ToDo.Add(model);
             await _dbContext.SaveChangesAsync();
             return model;
@@ -49,29 +52,27 @@ namespace Typhoon.Workbench.Services
 
         public async Task<List<ToDo>> GetAllAsync(PagingParameter parameter)
         {
+            try
             {
-                try
+                if (string.IsNullOrEmpty(parameter?.Search))
                 {
-                    if (string.IsNullOrEmpty(parameter?.Search))
-                    {
-                        return await _dbContext.ToDo.ToListAsync();
-                    }
-                    else
-                    {
-                        return await _dbContext.ToDo.Where(t=>t.Title.Contains(parameter.Search)).ToListAsync();
-                    }
+                    return await _dbContext.ToDo.ToListAsync();
                 }
-                catch
+                else
                 {
-                    return null;
+                    return await _dbContext.ToDo.Where(t => t.Title.Contains(parameter.Search)).ToListAsync();
                 }
+            }
+            catch
+            {
+                return null;
             }
         }
 
         public async Task<List<ToDo>> GetAllFilterAsync(PagingParameter parameter, int status)
         {
             var toDos = await GetAllAsync(parameter);
-            if(status >=0)
+            if (status >= 0)
             {
                 return toDos.Where(t => t.Status == status).ToList();
             }
@@ -101,7 +102,7 @@ namespace Typhoon.Workbench.Services
                 var memos = await _dbContext.Memo.ToListAsync();
 
                 //备忘录结果
-                //var memos = await work.GetRepository<Memo>().GetAllAsync(
+                //var _memos = await work.GetRepository<Memo>().GetAllAsync(
                 //    orderBy: source => source.OrderByDescending(t => t.CreateDate));
 
                 Summary summary = new Summary();
@@ -131,6 +132,8 @@ namespace Typhoon.Workbench.Services
                 toDo.Content = entity.Content;
                 toDo.Status = entity.Status;
                 toDo.UpdateDate = DateTime.Now;
+                toDo.PlannedDate = entity.PlannedDate;
+                toDo.EnableAlarm = entity.EnableAlarm;
 
                 if (await _dbContext.SaveChangesAsync() > 0)
                     return toDo;

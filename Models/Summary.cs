@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Threading;
 
 namespace Typhoon.Workbench.Models
 {
@@ -52,16 +53,17 @@ namespace Typhoon.Workbench.Models
             set { SetProperty(ref _completedRatio, value); }
         }
 
-        private ObservableCollection<ToDo> todoList;
-        private ObservableCollection<Memo> memoList;
+        private ObservableCollection<ToDo> _todoList;
+        private ObservableCollection<Memo> _memoList;
+        //private ObservableCollection<DispatcherTimer> _alarmTimerList;
 
         /// <summary>
         /// 待办事项列表
         /// </summary>
         public ObservableCollection<ToDo> ToDoList
         {
-            get { return todoList; }
-            set { SetProperty(ref todoList, value); }
+            get { return _todoList; }
+            set { SetProperty(ref _todoList, value); }
         }
 
         /// <summary>
@@ -69,8 +71,10 @@ namespace Typhoon.Workbench.Models
         /// </summary>
         public ObservableCollection<Memo> MemoList
         {
-            get { return memoList; }
-            set { SetProperty(ref memoList, value); }
+            get { return _memoList; }
+            set { SetProperty(ref _memoList, value); }
         }
+
+        
     }
 }

@@ -46,10 +46,19 @@ namespace Typhoon.Workbench.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime>("CompletedDate")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Content")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("CreateDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("EnableAlarm")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("PlannedDate")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Status")

@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.ComponentModel;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms;
 using System.Windows.Input;
@@ -14,6 +15,10 @@ namespace Typhoon.Workbench.Views
     {
         //private readonly IDialogHostService dialogHostService;
         private NotifyIcon _notifyIcon = null;
+        public NotifyIcon NotifyIcon
+        {
+            get { return _notifyIcon; } 
+        }
 
         public MainView(IEventAggregator eventAggregator)
         {
@@ -77,7 +82,11 @@ namespace Typhoon.Workbench.Views
                 {
                     MenuItem menuItemExit = new();
                     menuItemExit.Header = "退出";
-                    menuItemExit.Click += (s, e) => { this.Close(); };
+                    menuItemExit.Click += (s, e) => 
+                    {
+                        
+                        this.Close();
+                    };
                     ContextMenu notifyIconMenu = new ContextMenu();
                     notifyIconMenu.Items.Add(menuItemExit);
                     notifyIconMenu.IsOpen = true;
@@ -93,6 +102,10 @@ namespace Typhoon.Workbench.Views
             _notifyIcon.Text = "Workbench";
             _notifyIcon.Visible = true;
 
+        }
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            _notifyIcon.Visible = false;
         }
     }
 }

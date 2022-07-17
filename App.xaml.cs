@@ -27,7 +27,8 @@ namespace Typhoon.Workbench
             if (!ret)
             {
                 //MessageBox.Show("Workbench 已运行！");
-                Environment.Exit(0);
+                //Environment.Exit(0);
+                App.Current.MainWindow.Close();
             }
 
             if (App.Current.MainWindow.DataContext is IConfigureService service)

@@ -129,9 +129,18 @@ namespace Typhoon.Workbench.ViewModels
                 var model = new ToDo();
                 model.Id = toDo.Id;
                 model.Title = toDo.Title;
-                model.Content=toDo.Content;
-                model.UpdateDate = toDo.UpdateDate; 
+                model.Content = toDo.Content;
+                model.UpdateDate = toDo.UpdateDate;
                 model.CreateDate = toDo.CreateDate;
+                model.CompletedDate = toDo.CompletedDate;
+                model.PlannedDate = toDo.PlannedDate == DateTime.MinValue ? DateTime.Now : toDo.PlannedDate;
+                model.EnableAlarm = toDo.EnableAlarm;
+                dialogParam.Add("Value", model);
+            }
+            else
+            {
+                var model = new ToDo();
+                model.PlannedDate = DateTime.Now;
                 dialogParam.Add("Value", model);
             }
 
@@ -154,6 +163,9 @@ namespace Typhoon.Workbench.ViewModels
                                 todoModel.Title = updateResult.Title;
                                 todoModel.Content = updateResult.Content;
                                 todoModel.UpdateDate = updateResult.UpdateDate;
+                                todoModel.EnableAlarm = updateResult.EnableAlarm;
+                                todoModel.PlannedDate = updateResult.PlannedDate;
+                                UpdateAlarmTimer(todoModel);
                                 Aggregator.SendMessage($"待办事项{todoModel.Title}已更新!");
                             }
                         }
@@ -186,6 +198,8 @@ namespace Typhoon.Workbench.ViewModels
             try
             {
                 UpdateLoading(true);
+                if (toDo.Status == 1)
+                    toDo.EnableAlarm = false;
                 var updateResult = await _toDoService.UpdateAsync(toDo);
                 if (updateResult is not null)
                 {
@@ -193,15 +207,16 @@ namespace Typhoon.Workbench.ViewModels
                     if (todo != null)
                     {
                         //_summary.ToDoList.Remove(todo);
-                        _summary.CompletedCount =_summary.ToDoList.Where(t => t.Status == 1).ToList().Count; ;
+                        _summary.CompletedCount = _summary.ToDoList.Where(t => t.Status == 1).ToList().Count; ;
                         _summary.CompletedRatio = (_summary.CompletedCount / (double)_summary.Sum).ToString("0%");
                         this.TaskBarsContentRefresh();
-                        if(todo.Status == 1)
+                        UpdateAlarmTimer(toDo);
+                        if (todo.Status == 1)
                             Aggregator.SendMessage($"待办事项{todo.Title}已完成!");
                         else
                             Aggregator.SendMessage($"待办事项{todo.Title}未完成!");
                     }
-                    
+
                 }
             }
             finally
@@ -241,6 +256,7 @@ namespace Typhoon.Workbench.ViewModels
             {
                 Summary = summaryResult;
                 TaskBarsContentRefresh();
+                UpdateAlarmTimerList();
             }
             base.OnNavigatedTo(navigationContext);
         }
@@ -281,7 +297,7 @@ namespace Typhoon.Workbench.ViewModels
             get { return _isRightDrawerOpen; }
             set { _isRightDrawerOpen = value; RaisePropertyChanged(); }
         }
-        
+
         private ObservableCollection<TaskBar> _taskBars;
         public ObservableCollection<TaskBar> TaskBars
         {
@@ -304,6 +320,52 @@ namespace Typhoon.Workbench.ViewModels
             TaskBars[1].Content = _summary.CompletedCount.ToString();
             TaskBars[2].Content = _summary.CompletedRatio;
             TaskBars[3].Content = _summary.MemoCount.ToString();
+        }
+
+        private void UpdateAlarmTimer(ToDo toDo)
+        {
+            if (!toDo.EnableAlarm)
+            {
+                if (toDo.AlarmTimer is null)
+                    return;
+                else if (toDo.AlarmTimer.IsEnabled)
+                    toDo.AlarmTimer.Stop();
+            }
+            else
+            {
+                if (toDo.PlannedDate <= DateTime.Now)
+                    return;
+                if (toDo.AlarmTimer is null)
+                {
+                    toDo.AlarmTimer = new();
+                    toDo.AlarmTimer.Tick += (s, e) => ShowAlarmMessage(s, e, toDo);
+                }
+
+                toDo.AlarmTimer.Interval = toDo.PlannedDate.Subtract(DateTime.Now);
+                toDo.AlarmTimer.Start();
+            }
+        }
+
+        private void UpdateAlarmTimerList()
+        {
+            foreach(var toDo in _summary.ToDoList)
+            {
+                UpdateAlarmTimer(toDo);
+            }
+        }
+
+        private void ShowAlarmMessage(object sender, EventArgs e, ToDo toDo)
+        {
+            App.Current.MainWindow.Activate();
+            if (App.Current.MainWindow.WindowState == WindowState.Minimized)
+            {
+                App.Current.MainWindow.WindowState = WindowState.Normal;
+                App.Current.MainWindow.ShowInTaskbar = true;
+                App.Current.MainWindow.Activate();
+            }
+            Aggregator.SendMessage($"待办事项{toDo.Title}到点提醒!");
+            if (toDo.AlarmTimer.IsEnabled)
+                toDo.AlarmTimer.Stop();
         }
     }
 }
