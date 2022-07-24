@@ -56,7 +56,7 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Background="Transparent" Orientation="Horizontal">
-                                    <materialDesign:PackIcon Margin="15,0" Kind="{Binding Icon}" />
+                                    <materialDesign:PackIcon Margin="15,3" Kind="{Binding Icon}" />
                                     <TextBlock Margin="10,0" Text="{Binding Title}" />
                                 </StackPanel>
                             </DataTemplate>
@@ -68,7 +68,7 @@
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="auto" />
-                    <RowDefinition Height="102*" />
+                    <RowDefinition Height="100*" />
                     <RowDefinition Height="445*" />
                 </Grid.RowDefinitions>
 
@@ -78,8 +78,7 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Top"
                     Panel.ZIndex="1"
-                    Background="LightBlue"
-                    Foreground="DarkBlue"
+              
                     MessageQueue="{materialDesign:MessageQueue}"
                     Opacity="0.5" />
                 <materialDesign:ColorZone
@@ -125,14 +124,23 @@
                             </StackPanel>
                         </materialDesign:PopupBox>
 
-
-
                         <StackPanel Orientation="Horizontal">
                             <ToggleButton
                                 x:Name="MenuToggleButton"
                                 AutomationProperties.Name="HamburgerToggleButton"
                                 IsChecked="False"
                                 Style="{StaticResource MaterialDesignHamburgerToggleButton}" />
+
+                            <Button
+                                Margin="24,0,0,0"
+                                materialDesign:RippleAssist.Feedback="{Binding RelativeSource={RelativeSource Self}, Path=Foreground, Converter={StaticResource BrushRoundConverter}}"
+                                Command="{Binding GoHomeCommand}"
+                                Content="{materialDesign:PackIcon Kind=Home,
+                                                                  Size=24}"
+                                Cursor="Hand"
+                                Foreground="{Binding RelativeSource={RelativeSource AncestorType={x:Type FrameworkElement}}, Path=(TextElement.Foreground)}"
+                                Style="{DynamicResource MaterialDesignToolButton}"
+                                ToolTip="Previous Item" />
 
                             <Button
                                 Margin="24,0,0,0"

@@ -13,6 +13,7 @@ namespace Typhoon.Workbench.ViewModels
     public class MainViewModel : BindableBase, IConfigureService
     {
         public DelegateCommand<MenuBar> NavigateCommand { get; private set; }
+        public DelegateCommand GoHomeCommand { get; private set; }
         public DelegateCommand GoBackCommand { get; private set; }
         public DelegateCommand GoForwardCommand { get; private set; }
         public DelegateCommand LoginOutCommand { get; private set; }
@@ -43,6 +44,13 @@ namespace Typhoon.Workbench.ViewModels
         {
             _menuBars = new();
             NavigateCommand = new(Navigate);
+            GoHomeCommand = new(() =>
+            {
+                _regionManager.Regions[PrismManager.MainViewRegionName].RequestNavigate("IndexView", back =>
+                {
+                    _regionNavigationJournal = back.Context.NavigationService.Journal;
+                });
+            });
             GoBackCommand = new(() =>
             {
                 if(_regionNavigationJournal != null && _regionNavigationJournal.CanGoBack)

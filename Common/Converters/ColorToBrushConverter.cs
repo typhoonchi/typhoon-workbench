@@ -9,7 +9,7 @@ using System.Windows.Media;
 
 namespace Typhoon.Workbench.Common.Converters
 {
-    [ValueConversion(typeof(Color), typeof(Brush))]
+    //[ValueConversion(typeof(Color), typeof(Brush))]
     public class ColorToBrushConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)

@@ -13,9 +13,19 @@
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d">
-    <!--<Control.Resources>
-        <cvt:ColorToBrushConverter x:Key="ColorToBrushConverter" />
-    </Control.Resources>-->
+    <Control.Resources>
+        <cv:ColorToBrushConverter x:Key="ColorToBrushConverter" />
+        <DataTemplate x:Key="SwatchColorTemplate" DataType="{x:Type Color}">
+            <Button
+                Width="40"
+                Height="40"
+                Margin="1"
+                Background="{Binding Converter={StaticResource ColorToBrushConverter}}"
+                BorderThickness="0"
+                Command="{Binding DataContext.ChangeHueCommand, RelativeSource={RelativeSource AncestorType=local:SkinView}}"
+                CommandParameter="{Binding}" />
+        </DataTemplate>
+    </Control.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
@@ -26,5 +36,33 @@
             <TextBlock Text="浅色主题" />
             <ToggleButton Margin="10,0" IsChecked="{Binding IsDarkTheme}" />
         </StackPanel>
+
+
+        <ScrollViewer Grid.Row="1" Margin="0,15" VerticalScrollBarVisibility="Auto">
+            <ItemsControl  ItemsSource="{Binding Swatches}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type mdc:ISwatch}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock
+                                Width="80"
+                                VerticalAlignment="Center"
+                                Text="{Binding Name}" />
+                            <ItemsControl ItemTemplate="{StaticResource SwatchColorTemplate}" ItemsSource="{Binding Hues}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <VirtualizingStackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+
+
     </Grid>
+
+
 </UserControl>

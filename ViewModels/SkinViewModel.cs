@@ -36,6 +36,9 @@ namespace Typhoon.Workbench.ViewModels
         public SkinViewModel()
         {
             ChangeHueCommand = new(ChangeHue);
+
+            ITheme theme = _paletteHelper.GetTheme();
+            _isDarkTheme = theme.GetBaseTheme() == BaseTheme.Dark;
         }
 
         private bool _isDarkTheme;
@@ -44,9 +47,7 @@ namespace Typhoon.Workbench.ViewModels
         {
             var hue=(Color)obj;
             ITheme theme = _paletteHelper.GetTheme();
-            theme.PrimaryDark = new ColorPair(hue.Darken());
-            theme.PrimaryMid = new ColorPair(hue);
-            theme.PrimaryLight = new ColorPair(hue.Lighten());
+            theme.SetPrimaryColor(hue);
             _paletteHelper.SetTheme(theme);
         }
 
