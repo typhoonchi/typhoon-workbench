@@ -33,7 +33,7 @@ namespace Typhoon.Workbench.ViewModels
         {
             try
             {
-                var dialogResult = await _dialogHostService.Question("提示", $"确认删除待办事项:{toDo.Title} ?");
+                var dialogResult = await _dialogHostService.ShowConfirmDialog("提示", $"确认删除待办事项:{toDo.Title} ?");
                 if (dialogResult.Result != Prism.Services.Dialogs.ButtonResult.OK) return;
 
                 UpdateLoading(true);

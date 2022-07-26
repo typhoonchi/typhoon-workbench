@@ -4,7 +4,9 @@ using System.Windows.Controls;
 using System.Windows.Forms;
 using System.Windows.Input;
 using Prism.Events;
+using Typhoon.Workbench.Common;
 using Typhoon.Workbench.Common.Extensions;
+using Typhoon.Workbench.Models;
 
 namespace Typhoon.Workbench.Views
 {
@@ -13,23 +15,31 @@ namespace Typhoon.Workbench.Views
     /// </summary>
     public partial class MainView : Window
     {
-        //private readonly IDialogHostService dialogHostService;
+        private readonly IDialogHostService _dialogHostService;
         private NotifyIcon _notifyIcon = null;
         public NotifyIcon NotifyIcon
         {
             get { return _notifyIcon; } 
         }
 
-        public MainView(IEventAggregator eventAggregator)
+        public MainView(IEventAggregator eventAggregator, IDialogHostService dialogHostService)
         {
+            _dialogHostService = dialogHostService;
             InitializeComponent();
             InitializeNotifyIcon();
 
             Snackbar.MessageQueue.Enqueue("Welcome back to workbench!");
+
             eventAggregator.RegisterMessage(args =>
             {
                 Snackbar.MessageQueue.Enqueue(args.Message);
             });
+
+            eventAggregator.RegisterMessage(args =>
+            {
+                if (args.Model is ToDo todo)
+                    _ = _dialogHostService.ShowConfirmDialog(todo.Title, todo.Content, "Root");
+            },filterName:"Alarm");
 
             btnMin.Click += (s, e) => { this.WindowState = WindowState.Minimized; };
             btnMax.Click += (s, e) =>

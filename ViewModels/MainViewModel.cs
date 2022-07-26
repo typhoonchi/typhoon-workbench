@@ -20,6 +20,8 @@ namespace Typhoon.Workbench.ViewModels
 
         private string _title = "Typhoon.Workbench";
         private string _userName = AppSession.UserName;
+        private int _selectedIndex = 0;
+        private MenuBar _selectedItem = null;
         private ObservableCollection<MenuBar> _menuBars;
         private readonly IContainerProvider _containerProvider;
         private readonly IRegionManager _regionManager;
@@ -35,25 +37,38 @@ namespace Typhoon.Workbench.ViewModels
             get { return _userName; }
             set { SetProperty(ref _userName, value); }
         }
+        public int SelectedIndex
+        {
+            get { return _selectedIndex; }
+            set { SetProperty(ref _selectedIndex, value); }
+        }
+
+        public MenuBar SelectedItem
+        {
+            get { return _selectedItem; }
+            set { SetProperty(ref _selectedItem, value); }
+        }
+
         public ObservableCollection<MenuBar> MenuBars
         {
             get { return _menuBars; }
             set { _menuBars = value; RaisePropertyChanged(); }
         }
-        public MainViewModel(IContainerProvider containerProvider,IRegionManager regionManager)
+        public MainViewModel(IContainerProvider containerProvider, IRegionManager regionManager)
         {
             _menuBars = new();
             NavigateCommand = new(Navigate);
             GoHomeCommand = new(() =>
             {
-                _regionManager.Regions[PrismManager.MainViewRegionName].RequestNavigate("IndexView", back =>
+                _regionManager.Regions[PrismManager.MainViewRegionName].RequestNavigate("IndexView", callback =>
                 {
-                    _regionNavigationJournal = back.Context.NavigationService.Journal;
+                    _regionNavigationJournal = callback.Context.NavigationService.Journal;
+                    SelectedIndex = 0;
                 });
             });
             GoBackCommand = new(() =>
             {
-                if(_regionNavigationJournal != null && _regionNavigationJournal.CanGoBack)
+                if (_regionNavigationJournal != null && _regionNavigationJournal.CanGoBack)
                 {
                     _regionNavigationJournal.GoBack();
                 }
@@ -69,7 +84,7 @@ namespace Typhoon.Workbench.ViewModels
             LoginOutCommand = new(() =>
             {
                 App.Current.MainWindow.Close();
-                
+
             });
             _containerProvider = containerProvider;
             _regionManager = regionManager;
@@ -97,10 +112,11 @@ namespace Typhoon.Workbench.ViewModels
             if (obj == null || string.IsNullOrWhiteSpace(obj.NameSpace))
                 return;
 
-            _regionManager.Regions[PrismManager.MainViewRegionName].RequestNavigate(obj.NameSpace, back =>
+            _regionManager.Regions[PrismManager.MainViewRegionName].RequestNavigate(obj.NameSpace, callback =>
             {
-                _regionNavigationJournal = back.Context.NavigationService.Journal;
+                _regionNavigationJournal = callback.Context.NavigationService.Journal;
             });
+
         }
     }
 }

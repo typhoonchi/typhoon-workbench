@@ -11,6 +11,7 @@ namespace Typhoon.Workbench.Common
     {
         public string Message { get; set; } 
         public string Filter { get; set; }
+        public object Model { get; set; }
     }
     public class MessageEvent :PubSubEvent<MessageModel>
     {

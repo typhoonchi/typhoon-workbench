@@ -14,6 +14,7 @@ using Typhoon.Workbench.Models;
 using System.Collections.ObjectModel;
 using Prism.Services.Dialogs;
 using Typhoon.Workbench.Common.Extensions;
+using Typhoon.Workbench.Views;
 
 namespace Typhoon.Workbench.ViewModels
 {
@@ -58,6 +59,18 @@ namespace Typhoon.Workbench.ViewModels
                 keyValuePairs.Add("Value", 2); // In ToDoView, Combox已完成的筛选序号为2
             }
             _regionManager.Regions[PrismManager.MainViewRegionName].RequestNavigate(taskBar.Target, keyValuePairs);
+            if(taskBar.Target == "ToDoView")
+            {
+                var mainWindow = (MainView)App.Current.MainWindow;
+                var mainViewModel = mainWindow.DataContext as MainViewModel;
+                mainViewModel.SelectedIndex = 1;
+            }
+            else if (taskBar.Target == "MemoView")
+            {
+                var mainWindow = (MainView)App.Current.MainWindow;
+                var mainViewModel = mainWindow.DataContext as MainViewModel;
+                mainViewModel.SelectedIndex = 2;
+            }
         }
         private void Execute(string obj)
         {
@@ -229,7 +242,7 @@ namespace Typhoon.Workbench.ViewModels
         {
             try
             {
-                var dialogResult = await _dialogHostService.Question("提示", $"确认删除待办事项:{toDo.Title} ?");
+                var dialogResult = await _dialogHostService.ShowConfirmDialog("提示", $"确认删除待办事项:{toDo.Title} ?");
                 if (dialogResult.Result != Prism.Services.Dialogs.ButtonResult.OK) return;
 
                 UpdateLoading(true);
@@ -366,7 +379,7 @@ namespace Typhoon.Workbench.ViewModels
                 App.Current.MainWindow.ShowInTaskbar = true;
                 App.Current.MainWindow.Activate();
             }
-            Aggregator.SendMessage($"待办事项{toDo.Title}到点提醒!");
+            Aggregator.SendMessage($"待办事项{toDo.Title}到点提醒!",model:toDo,filterName:"Alarm");
             if (toDo.AlarmTimer.IsEnabled)
                 toDo.AlarmTimer.Stop();
         }

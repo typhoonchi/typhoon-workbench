@@ -15,10 +15,10 @@ namespace Typhoon.Workbench.Common.Extensions
         /// </summary>
         /// <param name="dialogHost">指定的DialogHost会话主机</param>
         /// <param name="title">标题</param>
-        /// <param name="content">询问内容</param>
+        /// <param name="content">确认内容</param>
         /// <param name="dialogHostName">会话主机名称(唯一)</param>
         /// <returns></returns>
-        public static async Task<IDialogResult> Question(this IDialogHostService dialogHost,
+        public static async Task<IDialogResult> ShowConfirmDialog(this IDialogHostService dialogHost,
             string title, string content, string dialogHostName = "Root")
         {
             DialogParameters param = new DialogParameters();
@@ -69,11 +69,12 @@ namespace Typhoon.Workbench.Common.Extensions
         /// </summary>
         /// <param name="aggregator"></param>
         /// <param name="message"></param>
-        public static void SendMessage(this IEventAggregator aggregator, string message, string filterName = "Main")
+        public static void SendMessage(this IEventAggregator aggregator, string message,object model = null, string filterName = "Main")
         {
             aggregator.GetEvent<MessageEvent>().Publish(new MessageModel()
             {
                 Filter = filterName,
+                Model = model,
                 Message = message,
             });
         }
