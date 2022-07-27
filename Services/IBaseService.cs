@@ -15,6 +15,8 @@ namespace Typhoon.Workbench.Services
 
         Task<TEntity> DeleteAsync(int id);
 
+        Task<TEntity> ClearAsync();
+
         Task<TEntity> GetFirstOfDefaultAsync(int id);
 
         Task<List<TEntity>> GetAllAsync(PagingParameter parameter = null);

@@ -18,11 +18,11 @@ namespace Typhoon.Workbench.Services
         }
         public async Task<Memo> AddAsync(Memo entity)
         {
-            Memo model = new ();
+            Memo model = new();
             model.Title = entity.Title;
             model.Content = entity.Content;
-            model.CreateDate = DateTime.Now;
-            model.UpdateDate = DateTime.Now;
+            model.CreateDate = model.CreateDate == DateTime.MinValue ? DateTime.Now : entity.CreateDate;
+            model.UpdateDate = model.UpdateDate == DateTime.MinValue ? DateTime.Now : entity.UpdateDate;
             _dbContext.Memo.Add(model);
             await _dbContext.SaveChangesAsync();
             return model;
@@ -34,6 +34,22 @@ namespace Typhoon.Workbench.Services
             {
                 var memo = await _dbContext.Memo.Where(t => t.Id == id).FirstOrDefaultAsync();
                 _dbContext.Memo.Remove(memo);
+                if (await _dbContext.SaveChangesAsync() > 0)
+                    return memo;
+                return null;
+            }
+            catch (Exception /*ex*/)
+            {
+                return null;
+            }
+        }
+
+        public async Task<Memo> ClearAsync()
+        {
+            try
+            {
+                var memo = await _dbContext.Memo.FirstOrDefaultAsync();
+                _dbContext.Memo.RemoveRange(_dbContext.Memo);
                 if (await _dbContext.SaveChangesAsync() > 0)
                     return memo;
                 return null;

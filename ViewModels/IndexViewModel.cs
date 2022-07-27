@@ -53,13 +53,7 @@ namespace Typhoon.Workbench.ViewModels
         {
             if (string.IsNullOrEmpty(taskBar.Target))
                 return;
-            NavigationParameters keyValuePairs = new NavigationParameters();
-            if (taskBar.Title == "已完成")
-            {
-                keyValuePairs.Add("Value", 2); // In ToDoView, Combox已完成的筛选序号为2
-            }
-            _regionManager.Regions[PrismManager.MainViewRegionName].RequestNavigate(taskBar.Target, keyValuePairs);
-            if(taskBar.Target == "ToDoView")
+            if (taskBar.Target == "ToDoView")
             {
                 var mainWindow = (MainView)App.Current.MainWindow;
                 var mainViewModel = mainWindow.DataContext as MainViewModel;
@@ -71,6 +65,13 @@ namespace Typhoon.Workbench.ViewModels
                 var mainViewModel = mainWindow.DataContext as MainViewModel;
                 mainViewModel.SelectedIndex = 2;
             }
+            NavigationParameters keyValuePairs = new NavigationParameters();
+            if (taskBar.Title == "已完成")
+            {
+                keyValuePairs.Add("Value", 2); // In ToDoView, Combox已完成的筛选序号为2
+            }
+            _regionManager.Regions[PrismManager.MainViewRegionName].RequestNavigate(taskBar.Target, keyValuePairs);
+           
         }
         private void Execute(string obj)
         {
@@ -211,8 +212,13 @@ namespace Typhoon.Workbench.ViewModels
             try
             {
                 UpdateLoading(true);
+                //ToDo old = await _toDoService.GetFirstOfDefaultAsync(toDo.Id);
                 if (toDo.Status == 1)
+                {
                     toDo.EnableAlarm = false;
+                   
+                    toDo.CompletedDate = DateTime.Now;
+                }
                 var updateResult = await _toDoService.UpdateAsync(toDo);
                 if (updateResult is not null)
                 {

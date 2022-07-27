@@ -14,6 +14,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="auto" />
             <RowDefinition />
+            <RowDefinition />
         </Grid.RowDefinitions>
         <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
             <Button
@@ -24,18 +25,23 @@
             <Button
                 Width="100"
                 Margin="20,10"
-                Command=""
+                Command="{Binding BackupCommand}"
                 Content="备份数据" />
             <Button
                 Width="100"
                 Margin="20,10"
-                Command=""
+                Command="{Binding ImportCommand}"
                 Content="导入数据" />
         </StackPanel>
 
         <DataGrid Grid.Row="1"
             CanUserAddRows="False"
-            ItemsSource="{Binding TodoDataView}"
+            ItemsSource="{Binding TodoDtoList, Mode=TwoWay}"
+            SelectionMode="Extended"
+            SelectionUnit="Cell" />
+        <DataGrid Grid.Row="2"
+            CanUserAddRows="False"
+            ItemsSource="{Binding TodoDtoList}"
             SelectionMode="Extended"
             SelectionUnit="Cell" />
     </Grid>

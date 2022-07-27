@@ -19,6 +19,10 @@ namespace Typhoon.Workbench.Services
             throw new NotImplementedException();
         }
 
+        public Task<TEntity> ClearAsync()
+        {
+            throw new NotImplementedException();
+        }
         public Task<List<TEntity>> GetAllAsync(PagingParameter parameter)
         {
             throw new NotImplementedException();
