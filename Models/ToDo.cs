@@ -59,7 +59,5 @@ namespace Typhoon.Workbench.Models
             get { return _enableAlarm; }
             set { SetProperty(ref _enableAlarm, value); }
         }
-
-        
     }
 }

@@ -11,13 +11,17 @@
     <None Remove=".gitattributes" />
     <None Remove=".gitignore" />
     <None Remove="Resources\user.jpg" />
+    <None Remove="Resources\vi.bmp" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Resources\logo.ico">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="Resources\user.jpg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\vi.bmp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
   <ItemGroup>
@@ -31,6 +35,9 @@
     <PackageReference Include="Prism.DryIoc" Version="8.1.97" />
   </ItemGroup>
   <ItemGroup>
+    <None Update="Resources\vi.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="workbench.db">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

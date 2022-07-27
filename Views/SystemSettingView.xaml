@@ -5,15 +5,38 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:Typhoon.Workbench.Views"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:viewmodels="clr-namespace:Typhoon.Workbench.ViewModels"
+    d:DataContext="{d:DesignInstance Type=viewmodels:SystemSettingViewModel}"
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d">
     <Grid>
-        <TextBox
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center"
-            FontSize=" 30">
-            系统设置页面
-        </TextBox>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+            <Button
+                Width="100"
+                Margin="20,10"
+                Command="{Binding LoadCommand}"
+                Content="加载数据" />
+            <Button
+                Width="100"
+                Margin="20,10"
+                Command=""
+                Content="备份数据" />
+            <Button
+                Width="100"
+                Margin="20,10"
+                Command=""
+                Content="导入数据" />
+        </StackPanel>
+
+        <DataGrid Grid.Row="1"
+            CanUserAddRows="False"
+            ItemsSource="{Binding TodoDataView}"
+            SelectionMode="Extended"
+            SelectionUnit="Cell" />
     </Grid>
 </UserControl>

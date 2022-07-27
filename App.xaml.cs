@@ -56,8 +56,7 @@ namespace Typhoon.Workbench
             containerRegistry.RegisterForNavigation<SettingsView, SettingsViewModel>();
             containerRegistry.RegisterForNavigation<SkinView>();
             containerRegistry.RegisterForNavigation<SystemSettingView>();
-
-
+            containerRegistry.RegisterForNavigation<AboutView>();
         }
     }
 }

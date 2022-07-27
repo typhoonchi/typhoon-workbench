@@ -24,7 +24,6 @@ namespace Typhoon.Workbench.ViewModels
             NavigateCommand = new DelegateCommand<MenuBar>(Navigate);
             MenuBars = new();
             CreateMenuBars();
-            
         }
 
         private void Navigate(MenuBar obj)
@@ -37,7 +36,9 @@ namespace Typhoon.Workbench.ViewModels
 
         public override void OnNavigatedTo(NavigationContext navigationContext)
         {
-            _regionManager.Regions[PrismManager.SettingsViewRegionName].RequestNavigate("SkinView");
+            //首次进入设置页面，默认打开SkinView
+            if(!_regionManager.Regions[PrismManager.SettingsViewRegionName].Views.Any())
+                _regionManager.Regions[PrismManager.SettingsViewRegionName].RequestNavigate("SkinView");
             base.OnNavigatedTo(navigationContext);
         }
 
@@ -52,8 +53,8 @@ namespace Typhoon.Workbench.ViewModels
         private void CreateMenuBars()
         {
             MenuBars.Add(new MenuBar() { Icon = "Palette", Title = "个性化", NameSpace = "SkinView" });
-            MenuBars.Add(new MenuBar() { Icon = "Cog", Title = "系统设置", NameSpace = "SkinView" });
-            MenuBars.Add(new MenuBar() { Icon = "Information", Title = "关于更多", NameSpace = "SkinView" });
+            MenuBars.Add(new MenuBar() { Icon = "Cog", Title = "系统设置", NameSpace = "SystemSettingView" });
+            MenuBars.Add(new MenuBar() { Icon = "Information", Title = "关于更多", NameSpace = "AboutView" });
         }
     }
 }

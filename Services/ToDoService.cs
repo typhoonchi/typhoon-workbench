@@ -50,7 +50,7 @@ namespace Typhoon.Workbench.Services
 
         }
 
-        public async Task<List<ToDo>> GetAllAsync(PagingParameter parameter)
+        public async Task<List<ToDo>> GetAllAsync(PagingParameter parameter = null)
         {
             try
             {

@@ -17,6 +17,6 @@ namespace Typhoon.Workbench.Services
 
         Task<TEntity> GetFirstOfDefaultAsync(int id);
 
-        Task<List<TEntity>> GetAllAsync(PagingParameter parameter);
+        Task<List<TEntity>> GetAllAsync(PagingParameter parameter = null);
     }
 }
