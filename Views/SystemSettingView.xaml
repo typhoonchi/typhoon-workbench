@@ -36,12 +36,12 @@
 
         <DataGrid Grid.Row="1"
             CanUserAddRows="False"
-            ItemsSource="{Binding TodoDtoList, Mode=TwoWay}"
+            ItemsSource="{Binding TodoDtoList}"
             SelectionMode="Extended"
             SelectionUnit="Cell" />
         <DataGrid Grid.Row="2"
             CanUserAddRows="False"
-            ItemsSource="{Binding TodoDtoList}"
+            ItemsSource="{Binding MemoDtoList}"
             SelectionMode="Extended"
             SelectionUnit="Cell" />
     </Grid>

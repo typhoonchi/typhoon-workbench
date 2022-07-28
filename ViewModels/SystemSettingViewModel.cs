@@ -16,13 +16,15 @@ namespace Typhoon.Workbench.ViewModels
 {
     public class SystemSettingViewModel : BindableBase
     {
-        public SystemSettingViewModel(IToDoService todoService)
+        public SystemSettingViewModel(IToDoService todoService,IMemoService memoService)
         {
             LoadCommand = new DelegateCommand(Load);
             BackupCommand = new DelegateCommand(Backup);
             ImportCommand = new DelegateCommand(Import);
             _todoService = todoService;
+            _memoService = memoService;
             TodoDtoList = new();
+            MemoDtoList = new();
         }
 
         public DelegateCommand LoadCommand { get; set; }
@@ -30,11 +32,18 @@ namespace Typhoon.Workbench.ViewModels
         public DelegateCommand ImportCommand { get; set; }
 
         private IToDoService _todoService;
+        private IMemoService _memoService;
         private DataView _todoDataView;
+        private DataView _memoDataView;
         public DataView TodoDataView
         {
             get { return _todoDataView; }
-            set { _todoDataView = value; RaisePropertyChanged(); }
+            set { SetProperty(ref _todoDataView, value); }
+        }
+        public DataView MemoDataView
+        {
+            get { return _memoDataView; }
+            set { SetProperty(ref _memoDataView, value); }
         }
         private ObservableCollection<TodoDto> _todoDtoList;
         public ObservableCollection<TodoDto> TodoDtoList
@@ -43,10 +52,16 @@ namespace Typhoon.Workbench.ViewModels
             set { _todoDtoList = value; RaisePropertyChanged(); }
         }
 
+        private ObservableCollection<MemoDto> _memoDtoList;
+        public ObservableCollection<MemoDto> MemoDtoList
+        {
+            get { return _memoDtoList; }
+            set { _memoDtoList = value; RaisePropertyChanged(); }
+        }
+
         private async void Load()
         {
             TodoDtoList.Clear();
-            TodoDtoList = new();
             var todoList = await _todoService.GetAllAsync();
             foreach (var todo in todoList)
             {
@@ -61,6 +76,20 @@ namespace Typhoon.Workbench.ViewModels
                     UpdateDate = todo.UpdateDate,
                     PlannedDate = todo.PlannedDate,
                     CompletedDate = todo.CompletedDate
+                });
+            }
+
+            MemoDtoList.Clear();
+            var memoList = await _memoService.GetAllAsync();
+            foreach (var memo in memoList)
+            {
+                MemoDtoList.Add(new()
+                {
+                    Id = memo.Id,
+                    Title = memo.Title,
+                    Content = memo.Content,
+                    CreateDate = memo.CreateDate,
+                    UpdateDate = memo.UpdateDate,
                 });
             }
         }
@@ -85,11 +114,36 @@ namespace Typhoon.Workbench.ViewModels
                 });
             }
 
-            XmlSerializer serializer = new(typeof(List<TodoDto>));
+            XmlSerializer todoSerializer = new(typeof(List<TodoDto>));
             try
             {
                 using System.IO.FileStream stream = new("todo.xml", System.IO.FileMode.Create);
-                serializer.Serialize(stream, todoDtos);
+                todoSerializer.Serialize(stream, todoDtos);
+            }
+            catch (Exception)
+            {
+
+            }
+
+            var memoList = await _memoService.GetAllAsync();
+            List<MemoDto> memoDtos = new();
+            foreach (var memo in memoList)
+            {
+                memoDtos.Add(new()
+                {
+                    Id = memo.Id,
+                    Title = memo.Title,
+                    Content = memo.Content,
+                    CreateDate = memo.CreateDate,
+                    UpdateDate = memo.UpdateDate,
+                });
+            }
+
+            XmlSerializer memoSerializer = new(typeof(List<MemoDto>));
+            try
+            {
+                using System.IO.FileStream stream = new("memo.xml", System.IO.FileMode.Create);
+                memoSerializer.Serialize(stream, memoDtos);
             }
             catch (Exception)
             {
@@ -100,11 +154,11 @@ namespace Typhoon.Workbench.ViewModels
         private async void Import()
         {
             List<TodoDto> todoDtos = new();
-            XmlSerializer serializer = new(typeof(List<TodoDto>));
+            XmlSerializer todoSerializer = new(typeof(List<TodoDto>));
             try
             {
                 using System.IO.FileStream stream = new("todo.xml", System.IO.FileMode.Open);
-                todoDtos = (List<TodoDto>)serializer.Deserialize(stream);
+                todoDtos = (List<TodoDto>)todoSerializer.Deserialize(stream);
             }
             catch (Exception)
             {
@@ -123,6 +177,29 @@ namespace Typhoon.Workbench.ViewModels
                     UpdateDate = todo.UpdateDate,
                     PlannedDate = todo.PlannedDate,
                     CompletedDate = todo.CompletedDate
+                });
+            }
+
+            List<MemoDto> memoDtos = new();
+            XmlSerializer memoSerializer = new(typeof(List<MemoDto>));
+            try
+            {
+                using System.IO.FileStream stream = new("memo.xml", System.IO.FileMode.Open);
+                memoDtos = (List<MemoDto>)memoSerializer.Deserialize(stream);
+            }
+            catch (Exception)
+            {
+
+            }
+            await _memoService.ClearAsync();
+            foreach (var memo in memoDtos)
+            {
+                await _memoService.AddAsync(new()
+                {
+                    Title = memo.Title,
+                    Content = memo.Content,
+                    CreateDate = memo.CreateDate,
+                    UpdateDate = memo.UpdateDate,
                 });
             }
         }
