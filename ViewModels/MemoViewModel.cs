@@ -36,7 +36,7 @@ namespace Typhoon.Workbench.ViewModels
                 var dialogResult = await _dialogHostService.ShowConfirmDialog("提示", $"确认删除备忘录:{memo.Title} ?");
                 if (dialogResult.Result != Prism.Services.Dialogs.ButtonResult.OK) return;
 
-                UpdateLoading(true);
+                //UpdateLoading(true);
                 var deleteResult = await _memoService.DeleteAsync(memo.Id);
                 if (deleteResult is not null)
                 {
@@ -49,7 +49,7 @@ namespace Typhoon.Workbench.ViewModels
             }
             finally
             {
-                UpdateLoading(false);
+                //UpdateLoading(false);
             }
         }
 
@@ -121,7 +121,7 @@ namespace Typhoon.Workbench.ViewModels
         {
             try
             {
-                UpdateLoading(true);
+                //UpdateLoading(true);
                 var memoResult = await _memoService.GetFirstOfDefaultAsync(obj.Id);
                 if (memoResult is not null)
                 {
@@ -134,7 +134,7 @@ namespace Typhoon.Workbench.ViewModels
             }
             finally
             {
-                UpdateLoading(false);
+                //UpdateLoading(false);
             }
         }
 
@@ -144,7 +144,7 @@ namespace Typhoon.Workbench.ViewModels
                 string.IsNullOrWhiteSpace(CurrentMemo.Content))
                 return;
 
-            UpdateLoading(true);
+            //UpdateLoading(true);
 
             try
             {
@@ -179,7 +179,7 @@ namespace Typhoon.Workbench.ViewModels
             }
             finally
             {
-                UpdateLoading(false);
+                //UpdateLoading(false);
             }
         }
 
@@ -201,7 +201,7 @@ namespace Typhoon.Workbench.ViewModels
         /// </summary>
         async void GetDataAsync()
         {
-            UpdateLoading(true);
+            //UpdateLoading(true);
 
             int Status = SelectedIndex == 0 ? -1 : SelectedIndex == 2 ? 1 : 0;
 
@@ -220,7 +220,7 @@ namespace Typhoon.Workbench.ViewModels
                     Memos.Add(item);
                 }
             }
-            UpdateLoading(false);
+            //UpdateLoading(false);
         }
 
         public override void OnNavigatedTo(NavigationContext navigationContext)

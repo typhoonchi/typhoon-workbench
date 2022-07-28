@@ -101,7 +101,7 @@ namespace Typhoon.Workbench.ViewModels
             {
                 try
                 {
-                    UpdateLoading(true);
+                    //UpdateLoading(true);
                     var memoFromDialog = dialogResult.Parameters.GetValue<Memo>("Value");
                     if (memoFromDialog.Id > 0)
                     {
@@ -129,7 +129,7 @@ namespace Typhoon.Workbench.ViewModels
                 }
                 finally
                 {
-                    UpdateLoading(false);
+                    //UpdateLoading(false);
                     TaskBarsContentRefresh();
                 }
             }
@@ -163,7 +163,7 @@ namespace Typhoon.Workbench.ViewModels
             {
                 try
                 {
-                    UpdateLoading(true);
+                    //UpdateLoading(true);
                     var toDoFromDialog = dialogResult.Parameters.GetValue<ToDo>("Value");
                     // Update
                     if (toDoFromDialog.Id > 0)
@@ -201,7 +201,7 @@ namespace Typhoon.Workbench.ViewModels
                 }
                 finally
                 {
-                    UpdateLoading(false);
+                    //UpdateLoading(false);
                     TaskBarsContentRefresh();
                 }
             }
@@ -211,8 +211,8 @@ namespace Typhoon.Workbench.ViewModels
         {
             try
             {
-                UpdateLoading(true);
-                //ToDo old = await _toDoService.GetFirstOfDefaultAsync(toDo.Id);
+                //UpdateLoading(true);
+               
                 if (toDo.Status == 1)
                 {
                     toDo.EnableAlarm = false;
@@ -240,7 +240,7 @@ namespace Typhoon.Workbench.ViewModels
             }
             finally
             {
-                UpdateLoading(false);
+                //UpdateLoading(false);
             }
         }
 
@@ -251,7 +251,7 @@ namespace Typhoon.Workbench.ViewModels
                 var dialogResult = await _dialogHostService.ShowConfirmDialog("提示", $"确认删除待办事项:{toDo.Title} ?");
                 if (dialogResult.Result != Prism.Services.Dialogs.ButtonResult.OK) return;
 
-                UpdateLoading(true);
+                //UpdateLoading(true);
                 var deleteResult = await _toDoService.DeleteAsync(toDo.Id);
                 if (deleteResult is not null)
                 {
@@ -265,7 +265,7 @@ namespace Typhoon.Workbench.ViewModels
             }
             finally
             {
-                UpdateLoading(false);
+                //UpdateLoading(false);
             }
         }
         public override async void OnNavigatedTo(NavigationContext navigationContext)

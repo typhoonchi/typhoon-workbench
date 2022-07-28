@@ -36,7 +36,7 @@ namespace Typhoon.Workbench.ViewModels
                 var dialogResult = await _dialogHostService.ShowConfirmDialog("提示", $"确认删除待办事项:{toDo.Title} ?");
                 if (dialogResult.Result != Prism.Services.Dialogs.ButtonResult.OK) return;
 
-                UpdateLoading(true);
+                //UpdateLoading(true);
                 var deleteResult = await _toDoService.DeleteAsync(toDo.Id);
                 if (deleteResult is not null)
                 {
@@ -49,7 +49,7 @@ namespace Typhoon.Workbench.ViewModels
             }
             finally
             {
-                UpdateLoading(false);
+                //UpdateLoading(false);
             }
         }
 
@@ -121,7 +121,7 @@ namespace Typhoon.Workbench.ViewModels
         {
             try
             {
-                UpdateLoading(true);
+                //UpdateLoading(true);
                 var todoResult = await _toDoService.GetFirstOfDefaultAsync(obj.Id);
                 if (todoResult is not null)
                 {
@@ -134,7 +134,7 @@ namespace Typhoon.Workbench.ViewModels
             }
             finally
             {
-                UpdateLoading(false);
+                //UpdateLoading(false);
             }
         }
 
@@ -144,7 +144,7 @@ namespace Typhoon.Workbench.ViewModels
                 string.IsNullOrWhiteSpace(CurrentToDo.Content))
                 return;
 
-            UpdateLoading(true);
+            //UpdateLoading(true);
 
             try
             {
@@ -180,7 +180,7 @@ namespace Typhoon.Workbench.ViewModels
             }
             finally
             {
-                UpdateLoading(false);
+                //UpdateLoading(false);
             }
         }
 
@@ -202,7 +202,7 @@ namespace Typhoon.Workbench.ViewModels
         /// </summary>
         async void GetDataAsync()
         {
-            UpdateLoading(true);
+            //UpdateLoading(true);
 
             int Status = SelectedIndex == 0 ? -1 : SelectedIndex == 2 ? 1 : 0;
 
@@ -221,7 +221,7 @@ namespace Typhoon.Workbench.ViewModels
                     ToDos.Add(item);
                 }
             }
-            UpdateLoading(false);
+            //UpdateLoading(false);
         }
 
         public override void OnNavigatedTo(NavigationContext navigationContext)

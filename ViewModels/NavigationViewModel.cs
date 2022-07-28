@@ -36,10 +36,10 @@ namespace Typhoon.Workbench.ViewModels
             //throw new NotImplementedException();
         }
 
-        public void UpdateLoading(bool isOpen)
-        {
-            //ToDo
-        }
+        //public void UpdateLoading(bool isOpen)
+        //{
+        //    //ToDo
+        //}
 
     }
 }
