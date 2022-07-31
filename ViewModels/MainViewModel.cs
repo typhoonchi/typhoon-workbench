@@ -76,6 +76,18 @@ namespace Typhoon.Workbench.ViewModels
                     theme.SetBaseTheme(appSettings.IsDarkTheme ? Theme.Dark : Theme.Light);
                 theme.SetPrimaryColor((Color)ColorConverter.ConvertFromString(appSettings.PrimaryColor));
                 theme.SetSecondaryColor((Color)ColorConverter.ConvertFromString(appSettings.SecondaryColor));
+                if (theme is Theme internalTheme)
+                {
+                    if(appSettings.IsColorAdjusted)
+                    {
+                        internalTheme.ColorAdjustment = new ColorAdjustment()
+                        {
+                            DesiredContrastRatio = 4.5f,
+                        };
+                       
+                    }
+                    
+                }
                 _paletteHelper.SetTheme(theme);
             }
             

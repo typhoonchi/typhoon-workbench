@@ -66,6 +66,7 @@
                         VerticalAlignment="Center"
                         md:HintAssist.Hint="查找备忘录..."
                         md:TextFieldAssist.HasClearButton="True"
+                        FontSize="14"
                         Text="{Binding Search, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                         <TextBox.InputBindings>
                             <KeyBinding
@@ -143,6 +144,7 @@
 
                                         <TextBlock
                                             Padding="10,5"
+                                            FontSize="18"
                                             FontWeight="Bold"
                                             Text="{Binding Title}" />
                                         <DockPanel Grid.Row="1">
@@ -155,22 +157,23 @@
                                                         <RowDefinition />
                                                         <RowDefinition />
                                                     </Grid.RowDefinitions>
-                                                    <StackPanel Margin="10,5" Orientation="Horizontal">
-                                                        <TextBlock Text="更新时间：" />
-                                                        <TextBlock Text="{Binding UpdateDate, StringFormat={}{0:yyyy-MM-dd HH:mm}}" />
+                                                    <StackPanel Margin="10,1" Orientation="Horizontal">
+                                                        <TextBlock FontSize="14" Text="更新时间：" />
+                                                        <TextBlock FontSize="14" Text="{Binding UpdateDate, StringFormat={}{0:yyyy-MM-dd HH:mm}}" />
                                                     </StackPanel>
                                                     <StackPanel
                                                         Grid.Row="1"
-                                                        Margin="10,5"
+                                                        Margin="10,1"
                                                         Orientation="Horizontal">
-                                                        <TextBlock Text="创建时间：" />
-                                                        <TextBlock Text="{Binding CreateDate, StringFormat={}{0:yyyy-MM-dd HH:mm}}" />
+                                                        <TextBlock FontSize="14" Text="创建时间：" />
+                                                        <TextBlock FontSize="14" Text="{Binding CreateDate, StringFormat={}{0:yyyy-MM-dd HH:mm}}" />
                                                     </StackPanel>
                                                 </Grid>
                                             </TextBlock>
                                             <TextBlock
                                                 Padding="10,10"
                                                 DockPanel.Dock="Top"
+                                                FontSize="16"
                                                 Text="{Binding Content}"
                                                 TextWrapping="Wrap" />
 

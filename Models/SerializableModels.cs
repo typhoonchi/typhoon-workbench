@@ -38,5 +38,6 @@ public class ThemeDto
     public string BaseTheme { get; set; }
     public string PrimaryColor { get; set; }
     public string SecondaryColor { get; set; }
+    public bool IsColorAdjusted { get; set; }
 
 }

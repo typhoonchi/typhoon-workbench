@@ -23,7 +23,8 @@ public class SettingService : ISettingService
                 IsInherit = themeDto.IsInherit,
                 IsDarkTheme = themeDto.IsDarkTheme,
                 PrimaryColor = themeDto.PrimaryColor,
-                SecondaryColor = themeDto.SecondaryColor
+                SecondaryColor = themeDto.SecondaryColor,
+                IsColorAdjusted = themeDto.IsColorAdjusted,
             };
             return appSettings;
         }
@@ -40,7 +41,8 @@ public class SettingService : ISettingService
             IsInherit = appSettings.IsInherit,
             IsDarkTheme = appSettings.IsDarkTheme,
             PrimaryColor = appSettings.PrimaryColor,
-            SecondaryColor = appSettings.SecondaryColor
+            SecondaryColor = appSettings.SecondaryColor,
+            IsColorAdjusted = appSettings.IsColorAdjusted,
         };
 
         XmlSerializer serializer = new(typeof(ThemeDto));
@@ -61,7 +63,8 @@ public class SettingService : ISettingService
         {
             IsDarkTheme = theme.GetBaseTheme() == BaseTheme.Dark,
             PrimaryColor = theme.PrimaryMid.Color.ToString(),
-            SecondaryColor = theme.SecondaryMid.Color.ToString()
+            SecondaryColor = theme.SecondaryMid.Color.ToString(),
+            IsColorAdjusted = (theme as Theme).ColorAdjustment is not null,
         };
 
         return SaveSettings(appSettings);

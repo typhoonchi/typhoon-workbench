@@ -50,6 +50,30 @@ namespace Typhoon.Workbench.ViewModels
                     });
             }
         }
+        public bool IsColorAdjusted
+        {
+            get => _isColorAdjusted;
+            set
+            {
+                if (SetProperty(ref _isColorAdjusted, value))
+                {
+                    ModifyTheme(theme =>
+                    {
+                        if (theme is Theme internalTheme)
+                        {
+                            internalTheme.ColorAdjustment = value
+                                ? new ColorAdjustment
+                                {
+                                    DesiredContrastRatio = _desiredContrastRatio,
+                                    Contrast = _contrastValue,
+                                    Colors = _colorSelectionValue
+                                }
+                                : null;
+                        }
+                    });
+                }
+            }
+        }
         public ColorScheme ActiveColorScheme
         {
             get => _activeColorScheme;
@@ -99,12 +123,22 @@ namespace Typhoon.Workbench.ViewModels
             _primaryForegroundColor = theme.PrimaryMid.GetForegroundColor();
             _secondaryColor = theme.SecondaryMid.Color;
             _secondaryForegroundColor = theme.SecondaryMid.GetForegroundColor();
+            if (theme is Theme internalTheme)
+            {
+                _isColorAdjusted = internalTheme.ColorAdjustment is not null;
+
+                var colorAdjustment = internalTheme.ColorAdjustment ?? new ColorAdjustment();
+                _desiredContrastRatio = colorAdjustment.DesiredContrastRatio;
+                _contrastValue = colorAdjustment.Contrast;
+                _colorSelectionValue = colorAdjustment.Colors;
+            }
         }
 
         private readonly PaletteHelper _paletteHelper;
         private readonly ISettingService _settingService;
         private bool _isDarkTheme;
         private bool _isInherit;
+        private bool _isColorAdjusted;
         private ColorScheme _activeColorScheme;
         private Color? _selectedColor;
         private Color? _primaryColor;
@@ -112,6 +146,9 @@ namespace Typhoon.Workbench.ViewModels
         private Color? _primaryForegroundColor;
         private Color? _secondaryForegroundColor;
 
+        private float _desiredContrastRatio = 4.5f;
+        private Contrast _contrastValue;
+        private ColorSelection _colorSelectionValue;
 
         private void ChangeHue(object color)
         {
