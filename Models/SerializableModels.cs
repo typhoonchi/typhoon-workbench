@@ -29,3 +29,14 @@ public class MemoDto
     public DateTime CreateDate { get; set; }
     public DateTime UpdateDate { get; set; }
 }
+
+[Serializable]
+public class ThemeDto
+{
+    public bool IsInherit { get; set; }
+    public bool IsDarkTheme { get; set; }
+    public string BaseTheme { get; set; }
+    public string PrimaryColor { get; set; }
+    public string SecondaryColor { get; set; }
+
+}

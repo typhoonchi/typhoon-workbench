@@ -1,12 +1,16 @@
-﻿using Prism.Commands;
+﻿using MaterialDesignThemes.Wpf;
+using Prism.Commands;
 using Prism.Ioc;
 using Prism.Mvvm;
 using Prism.Regions;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Windows.Media;
 using Typhoon.Workbench.Common;
 using Typhoon.Workbench.Common.Extensions;
+using Typhoon.Workbench.Models;
+using Typhoon.Workbench.Services;
 
 namespace Typhoon.Workbench.ViewModels
 {
@@ -20,6 +24,7 @@ namespace Typhoon.Workbench.ViewModels
 
         private string _title = "Typhoon.Workbench";
         private string _userName = AppSession.UserName;
+        private readonly PaletteHelper _paletteHelper = new();
         private int _selectedIndex = 0;
         private MenuBar _selectedItem = null;
         private ObservableCollection<MenuBar> _menuBars;
@@ -54,8 +59,26 @@ namespace Typhoon.Workbench.ViewModels
             get { return _menuBars; }
             set { _menuBars = value; RaisePropertyChanged(); }
         }
-        public MainViewModel(IContainerProvider containerProvider, IRegionManager regionManager)
+        public MainViewModel(IContainerProvider containerProvider, IRegionManager regionManager,ISettingService settingService)
         {
+            ITheme theme = _paletteHelper.GetTheme();
+            AppSettings appSettings = new()
+            {
+                IsDarkTheme = theme.GetBaseTheme() == BaseTheme.Dark,
+                PrimaryColor = theme.PrimaryMid.Color.ToString(),
+                SecondaryColor = theme.SecondaryMid.Color.ToString()
+            };
+            //settingService.SaveSettings(appSettings);
+            appSettings = settingService.LoadSettings();
+            if(appSettings is not null)
+            {
+                if(!appSettings.IsInherit)
+                    theme.SetBaseTheme(appSettings.IsDarkTheme ? Theme.Dark : Theme.Light);
+                theme.SetPrimaryColor((Color)ColorConverter.ConvertFromString(appSettings.PrimaryColor));
+                theme.SetSecondaryColor((Color)ColorConverter.ConvertFromString(appSettings.SecondaryColor));
+                _paletteHelper.SetTheme(theme);
+            }
+            
             _menuBars = new();
             NavigateCommand = new(Navigate);
             GoHomeCommand = new(() =>

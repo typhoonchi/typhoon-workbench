@@ -15,6 +15,15 @@
     mc:Ignorable="d">
     <Control.Resources>
         <cv:ColorToBrushConverter x:Key="ColorToBrushConverter" />
+        <cv:BrushToHexConverter x:Key="BrushToHexConverter" />
+
+        <Style
+            x:Key="HexLabelTextBlock"
+            BasedOn="{StaticResource MaterialDesignBody2TextBlock}"
+            TargetType="TextBlock">
+            <Setter Property="Margin" Value="8" />
+        </Style>
+
         <DataTemplate x:Key="SwatchColorTemplate" DataType="{x:Type Color}">
             <Button
                 Width="40"
@@ -30,16 +39,409 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="auto" />
-            <RowDefinition />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="400" />
+            <RowDefinition Height="300 "/>
         </Grid.RowDefinitions>
-        <StackPanel Margin="10,0" Orientation="Horizontal">
-            <TextBlock Text="浅色主题" />
-            <ToggleButton Margin="10,0" IsChecked="{Binding IsDarkTheme}" />
+
+        <StackPanel Margin="10,10" Orientation="Horizontal">
+            <TextBlock
+                Foreground="{DynamicResource MaterialDesignBody}"
+                Style="{StaticResource MaterialDesignBody2TextBlock}"
+                Text="主题跟随系统" />
+            <ToggleButton Margin="10,0,20,0" IsChecked="{Binding IsInherit}" />
+
+            <TextBlock
+                Foreground="{DynamicResource MaterialDesignBody}"
+                Style="{StaticResource MaterialDesignBody2TextBlock}"
+                Text="浅色" />
+            <ToggleButton
+                Margin="10,0"
+                IsChecked="{Binding IsDarkTheme}"
+                IsEnabled="{Binding IsInherit, Converter={StaticResource InvertBooleanConverter}}" />
+            <TextBlock Style="{StaticResource MaterialDesignBody2TextBlock}" Text="深色" />
         </StackPanel>
 
+        <DockPanel Grid.Row="1">
+            <!--<Border BorderThickness="1,0,1,0" DockPanel.Dock="Top">
+                <TextBlock
+                    Margin="10"
+                    Style="{StaticResource MaterialDesignBody2TextBlock}"
+                    Text="当前色彩方案" />
+            </Border>-->
+            <Border DockPanel.Dock="Top">
+                <Grid>
+                    <Grid.Resources>
+                        <Style
+                            x:Key="PaletteButton"
+                            BasedOn="{StaticResource MaterialDesignRaisedButton}"
+                            TargetType="Button">
+                            <Setter Property="BorderBrush" Value="Transparent" />
+                            <Setter Property="md:ShadowAssist.ShadowDepth" Value="Depth0" />
+                            <Setter Property="md:ShadowAssist.ShadowEdges" Value="All" />
+                            <Setter Property="md:RippleAssist.Feedback" Value="LightGray" />
+                            <Setter Property="md:RippleAssist.RippleOnTop" Value="True" />
+                            <Setter Property="Margin" Value="0" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                            <Setter Property="Height" Value="Auto" />
+                            <Setter Property="Background" Value="{DynamicResource MaterialDesignPaper}" />
+                            <Setter Property="Padding" Value="5" />
+                        </Style>
+                    </Grid.Resources>
 
-        <ScrollViewer Grid.Row="1" Margin="0,15" VerticalScrollBarVisibility="Auto">
-            <ItemsControl  ItemsSource="{Binding Swatches}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="150" />
+                    </Grid.RowDefinitions>
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+
+                    <!--  Primary selection  -->
+                    <Border BorderBrush="LightGray" BorderThickness="0,0,1,0">
+                        <Button Command="{Binding ChangeSchemeCommand}" CommandParameter="{x:Static viewmodels:ColorScheme.Primary}">
+                            <Button.Style>
+                                <Style BasedOn="{StaticResource PaletteButton}" TargetType="Button">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActiveColorScheme}" Value="Primary">
+                                            <Setter Property="md:ShadowAssist.ShadowDepth" Value="Depth5" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="2*" />
+                                    <RowDefinition />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock
+                                    Foreground="{DynamicResource MaterialDesignBody}"
+                                    Style="{StaticResource MaterialDesignBody1TextBlock}"
+                                    Text="Primary" />
+
+                                <!--  Primary mid section  -->
+                                <Border Grid.Row="1" Background="{DynamicResource PrimaryHueMidBrush}">
+                                    <Grid>
+                                        <TextBlock
+                                            DataContext="{DynamicResource PrimaryHueMidBrush}"
+                                            Foreground="{DynamicResource PrimaryHueMidForegroundBrush}"
+                                            Style="{StaticResource HexLabelTextBlock}"
+                                            Text="{Binding Converter={StaticResource BrushToHexConverter}}" />
+
+                                        <Border
+                                            Width="40"
+                                            Height="40"
+                                            CornerRadius="20">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ActiveColorScheme}" Value="Primary">
+                                                            <Setter Property="Background" Value="{DynamicResource PrimaryHueMidForegroundBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                FontSize="30"
+                                                Text="P">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidForegroundBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ActiveColorScheme}" Value="Primary">
+                                                                <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
+                                <UniformGrid Grid.Row="2" Rows="1">
+                                    <!--  Primary light  -->
+                                    <Border Background="{DynamicResource PrimaryHueLightBrush}">
+                                        <TextBlock
+                                            DataContext="{DynamicResource PrimaryHueLightBrush}"
+                                            Foreground="{DynamicResource PrimaryHueLightForegroundBrush}"
+                                            Style="{StaticResource HexLabelTextBlock}"
+                                            Text="{Binding Converter={StaticResource BrushToHexConverter}}" />
+                                    </Border>
+                                    <!--  Primary dark  -->
+                                    <Border Background="{DynamicResource PrimaryHueDarkBrush}">
+                                        <TextBlock
+                                            DataContext="{DynamicResource PrimaryHueDarkBrush}"
+                                            Foreground="{DynamicResource PrimaryHueDarkForegroundBrush}"
+                                            Style="{StaticResource HexLabelTextBlock}"
+                                            Text="{Binding Converter={StaticResource BrushToHexConverter}}" />
+                                    </Border>
+                                </UniformGrid>
+                            </Grid>
+                        </Button>
+                    </Border>
+
+                    <!--  Secondary selection  -->
+                    <Border
+                        Grid.Column="1"
+                        BorderBrush="LightGray"
+                        BorderThickness="0,0,1,0">
+                        <Button Command="{Binding ChangeSchemeCommand}" CommandParameter="{x:Static viewmodels:ColorScheme.Secondary}">
+                            <Button.Style>
+                                <Style BasedOn="{StaticResource PaletteButton}" TargetType="Button">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActiveColorScheme}" Value="Secondary">
+                                            <Setter Property="md:ShadowAssist.ShadowDepth" Value="Depth5" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="2*" />
+                                    <RowDefinition />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock
+                                    Foreground="{DynamicResource MaterialDesignBody}"
+                                    Style="{StaticResource MaterialDesignBody1TextBlock}"
+                                    Text="Secondary" />
+
+                                <!--  Secondary mid section  -->
+                                <Border Grid.Row="1" Background="{DynamicResource SecondaryHueMidBrush}">
+                                    <Grid>
+                                        <TextBlock
+                                            DataContext="{DynamicResource SecondaryHueMidBrush}"
+                                            Foreground="{DynamicResource SecondaryHueMidForegroundBrush}"
+                                            Style="{StaticResource HexLabelTextBlock}"
+                                            Text="{Binding Converter={StaticResource BrushToHexConverter}}" />
+
+                                        <Border
+                                            Width="40"
+                                            Height="40"
+                                            CornerRadius="20">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ActiveColorScheme}" Value="Secondary">
+                                                            <Setter Property="Background" Value="{DynamicResource SecondaryHueMidForegroundBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                FontSize="30"
+                                                Text="S">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource SecondaryHueMidForegroundBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ActiveColorScheme}" Value="Secondary">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SecondaryHueMidBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
+                                <UniformGrid Grid.Row="2" Rows="1">
+                                    <!--  Secondary light  -->
+                                    <Border Background="{DynamicResource SecondaryHueLightBrush}">
+                                        <TextBlock
+                                            DataContext="{DynamicResource SecondaryHueLightBrush}"
+                                            Foreground="{DynamicResource SecondaryHueLightForegroundBrush}"
+                                            Style="{StaticResource HexLabelTextBlock}"
+                                            Text="{Binding Converter={StaticResource BrushToHexConverter}}" />
+                                    </Border>
+
+                                    <!--  Secondary dark  -->
+                                    <Border Background="{DynamicResource SecondaryHueDarkBrush}">
+                                        <TextBlock
+                                            DataContext="{DynamicResource SecondaryHueDarkBrush}"
+                                            Foreground="{DynamicResource SecondaryHueDarkForegroundBrush}"
+                                            Style="{StaticResource HexLabelTextBlock}"
+                                            Text="{Binding Converter={StaticResource BrushToHexConverter}}" />
+                                    </Border>
+                                </UniformGrid>
+                            </Grid>
+                        </Button>
+                    </Border>
+
+                    <UniformGrid Grid.Column="2" Columns="1">
+                        <!--  Primary foreground selection  -->
+                        <Border BorderBrush="LightGray" BorderThickness="0,0,0,1">
+                            <Button Command="{Binding ChangeSchemeCommand}" CommandParameter="{x:Static viewmodels:ColorScheme.PrimaryForeground}">
+                                <Button.Style>
+                                    <Style BasedOn="{StaticResource PaletteButton}" TargetType="Button">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ActiveColorScheme}" Value="PrimaryForeground">
+                                                <Setter Property="md:ShadowAssist.ShadowDepth" Value="Depth5" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock
+                                        Foreground="{DynamicResource MaterialDesignBody}"
+                                        Style="{StaticResource MaterialDesignBody2TextBlock}"
+                                        Text="Primary Text" />
+
+                                    <Border Grid.Row="1" Background="{DynamicResource PrimaryHueMidBrush}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="auto" />
+                                                <ColumnDefinition />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock
+                                                DataContext="{DynamicResource PrimaryHueMidForegroundBrush}"
+                                                Foreground="{DynamicResource PrimaryHueMidForegroundBrush}"
+                                                Style="{StaticResource HexLabelTextBlock}"
+                                                Text="{Binding Converter={StaticResource BrushToHexConverter}}" />
+
+                                            <Border
+                                                Grid.Column="1"
+                                                Width="30"
+                                                Height="30"
+                                                CornerRadius="15">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ActiveColorScheme}" Value="PrimaryForeground">
+                                                                <Setter Property="Background" Value="{DynamicResource PrimaryHueMidForegroundBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+
+                                                <TextBlock
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="22"
+                                                    Text="T">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidForegroundBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding ActiveColorScheme}" Value="PrimaryForeground">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </Button>
+                        </Border>
+
+                        <!--  Secondary foreground selection  -->
+                        <Border>
+                            <Button Command="{Binding ChangeSchemeCommand}" CommandParameter="{x:Static viewmodels:ColorScheme.SecondaryForeground}">
+                                <Button.Style>
+                                    <Style BasedOn="{StaticResource PaletteButton}" TargetType="Button">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ActiveColorScheme}" Value="SecondaryForeground">
+                                                <Setter Property="md:ShadowAssist.ShadowDepth" Value="Depth5" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock
+                                        Foreground="{DynamicResource MaterialDesignBody}"
+                                        Style="{StaticResource MaterialDesignBody2TextBlock}"
+                                        Text="Secondary Text" />
+
+                                    <Border Grid.Row="1" Background="{DynamicResource SecondaryHueMidBrush}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="auto" />
+                                                <ColumnDefinition />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock
+                                                DataContext="{DynamicResource SecondaryHueMidForegroundBrush}"
+                                                Foreground="{DynamicResource SecondaryHueMidForegroundBrush}"
+                                                Style="{StaticResource HexLabelTextBlock}"
+                                                Text="{Binding Converter={StaticResource BrushToHexConverter}}" />
+
+                                            <Border
+                                                Grid.Column="1"
+                                                Width="30"
+                                                Height="30"
+                                                CornerRadius="15">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ActiveColorScheme}" Value="SecondaryForeground">
+                                                                <Setter Property="Background" Value="{DynamicResource SecondaryHueMidForegroundBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+
+                                                <TextBlock
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="22"
+                                                    Text="T">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SecondaryHueMidForegroundBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding ActiveColorScheme}" Value="SecondaryForeground">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource SecondaryHueMidBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </Button>
+                        </Border>
+                    </UniformGrid>
+                </Grid>
+            </Border>
+        </DockPanel>
+
+        <ScrollViewer
+            Grid.Row="2"
+            Margin="0,15"
+            VerticalScrollBarVisibility="Hidden">
+            <ItemsControl ItemsSource="{Binding Swatches}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type mdc:ISwatch}">
                         <StackPanel Orientation="Horizontal">
@@ -60,9 +462,302 @@
             </ItemsControl>
         </ScrollViewer>
 
+        <ScrollViewer
+            Grid.Row="3"
+            Margin="0,20"
+            VerticalScrollBarVisibility="Hidden">
+            <StackPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource PrimaryHueLightBrush}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">PrimaryHueLightBrush</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource PrimaryHueLightForegroundBrush}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">PrimaryHueLightForegroundBrush</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource PrimaryHueMidBrush}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">PrimaryHueMidBrush</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource PrimaryHueMidForegroundBrush}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">PrimaryHueMidForegroundBrush</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource PrimaryHueDarkBrush}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">PrimaryHueDarkBrush</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource PrimaryHueDarkForegroundBrush}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">PrimaryHueDarkForegroundBrush</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource SecondaryHueLightBrush}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">SecondaryHueLightBrush</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource SecondaryHueLightForegroundBrush}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">SecondaryHueLightForegroundBrush</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource SecondaryHueMidBrush}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">SecondaryHueMidBrush</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource SecondaryHueMidForegroundBrush}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">SecondaryHueMidForegroundBrush</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource SecondaryHueDarkBrush}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">SecondaryHueDarkBrush</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource SecondaryHueDarkForegroundBrush}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">SecondaryHueDarkForegroundBrush</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignValidationErrorBrush}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignValidationErrorBrush</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignBackground}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignBackground</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignPaper}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignPaper</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignCardBackground}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignCardBackground</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignToolBarBackground}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignToolBarBackground</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignBody}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignBody</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignBodyLight}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignBodyLight</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignColumnHeader}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignColumnHeader</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignCheckBoxOff}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignCheckBoxOff</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignCheckBoxDisabled}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignCheckBoxDisabled</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignTextBoxBorder}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignTextBoxBorder</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignDivider}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignDivider</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignSelection}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignSelection</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignToolForeground}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignToolForeground</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignToolBackground}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignToolBackground</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignCardBackground}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignCardBackground</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignFlatButtonClick}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignFlatButtonClick</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignFlatButtonRipple}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignFlatButtonRipple</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignToolTipBackground}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignToolTipBackground</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignChipBackground}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignChipBackground</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignSnackbarBackground}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignSnackbarBackground</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignSnackbarMouseOver}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignSnackbarMouseOver</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignSnackbarRipple}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignSnackbarRipple</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignTextFieldBoxBackground}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignTextFieldBoxBackground</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignTextFieldBoxHoverBackground}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignTextFieldBoxHoverBackground</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignTextFieldBoxDisabledBackground}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignTextFieldBoxDisabledBackground</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignTextAreaBorder}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignTextAreaBorder</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignTextAreaInactiveBorder}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignTextAreaInactiveBorder</TextBlock>
+                </DockPanel>
+                <DockPanel>
+                    <Button
+                        Width="100"
+                        Background="{DynamicResource MaterialDesignDataGridRowHoverBackground}"
+                        DockPanel.Dock="Left" />
+                    <TextBlock Margin="20,0" VerticalAlignment="Center">MaterialDesignDataGridRowHoverBackground</TextBlock>
+                </DockPanel>
 
+            </StackPanel>
+        </ScrollViewer>
 
     </Grid>
-
 
 </UserControl>

@@ -45,6 +45,7 @@ namespace Typhoon.Workbench
             containerRegistry.Register<IToDoService, ToDoService>();
             containerRegistry.Register<IMemoService, MemoService>();
             containerRegistry.Register<IDialogHostService, DialogHostService>();
+            containerRegistry.Register<ISettingService, SettingService>();
 
             containerRegistry.RegisterForNavigation<AddOrUpdateToDoView, AddOrUpdateToDoViewModel>();
             containerRegistry.RegisterForNavigation<AddOrUpdateMemoView, AddOrUpdateMemoViewModel>();

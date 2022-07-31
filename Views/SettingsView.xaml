@@ -21,6 +21,7 @@
         <TextBlock
             Margin="20,10"
             FontSize="26"
+            Foreground="{DynamicResource MaterialDesignBody}"
             Text="设置" />
 
         <Border BorderBrush="#DDDDDD" BorderThickness="0,0,0,0.3" />

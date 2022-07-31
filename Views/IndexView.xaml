@@ -8,6 +8,8 @@
     xmlns:local="clr-namespace:Typhoon.Workbench.Views"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:viewmodels="clr-namespace:Typhoon.Workbench.ViewModels"
+    d:DataContext="{d:DesignInstance Type=viewmodels:IndexViewModel}"
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d">
@@ -36,7 +38,7 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <Border
-                        Margin="10"
+                        Margin="10 0 10 5"
                         Background="{Binding Color}"
                         CornerRadius="5">
                         <Border.InputBindings>
@@ -78,19 +80,24 @@
                                     Text="{Binding Content}" />
                             </StackPanel>-->
                             <DockPanel Margin="20,10" LastChildFill="True">
-                                <materialDesign:PackIcon DockPanel.Dock="Top"
+                                <materialDesign:PackIcon
                                     Width="30"
                                     Height="30"
+                                    DockPanel.Dock="Top"
                                     Kind="{Binding Icon}" />
-                                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0 -40 10 0"
+                                <TextBlock
+                                    Margin="0,-40,10,0"
+                                    VerticalAlignment="Center"
+                                    DockPanel.Dock="Right"
                                     FontSize="40"
                                     FontWeight="Bold"
                                     Text="{Binding Content}" />
-                                <TextBlock DockPanel.Dock="Bottom"
+                                <TextBlock
                                     Margin="0,10"
+                                    DockPanel.Dock="Bottom"
                                     FontSize="15"
                                     Text="{Binding Title}" />
-                                
+
                             </DockPanel>
 
                             <Canvas ClipToBounds="True">

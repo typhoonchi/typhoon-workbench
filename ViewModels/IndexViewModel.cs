@@ -180,7 +180,7 @@ namespace Typhoon.Workbench.ViewModels
                                 todoModel.EnableAlarm = updateResult.EnableAlarm;
                                 todoModel.PlannedDate = updateResult.PlannedDate;
                                 UpdateAlarmTimer(todoModel);
-                                Aggregator.SendMessage($"待办事项{todoModel.Title}已更新!");
+                                Aggregator.SendMessage($"待办事项『{todoModel.Title}』已更新");
                             }
                         }
                     }
@@ -195,7 +195,7 @@ namespace Typhoon.Workbench.ViewModels
                             _summary.CompletedCount = _summary.ToDoList.Where(t => t.Status == 1).ToList().Count;
                             _summary.CompletedRatio = (_summary.CompletedCount / (double)_summary.Sum).ToString("0%");
                             this.TaskBarsContentRefresh();
-                            Aggregator.SendMessage($"新增待办事项{addResult.Title}!");
+                            Aggregator.SendMessage($"新增待办事项『{addResult.Title}』");
                         }
                     }
                 }
@@ -231,9 +231,9 @@ namespace Typhoon.Workbench.ViewModels
                         this.TaskBarsContentRefresh();
                         UpdateAlarmTimer(toDo);
                         if (todo.Status == 1)
-                            Aggregator.SendMessage($"待办事项{todo.Title}已完成!");
+                            Aggregator.SendMessage($"待办事项『{todo.Title}』已完成");
                         else
-                            Aggregator.SendMessage($"待办事项{todo.Title}未完成!");
+                            Aggregator.SendMessage($"待办事项『{todo.Title}』未完成");
                     }
 
                 }
@@ -260,7 +260,7 @@ namespace Typhoon.Workbench.ViewModels
                     _summary.CompletedCount = _summary.ToDoList.Where(t => t.Status == 1).ToList().Count; ;
                     _summary.CompletedRatio = (_summary.CompletedCount / (double)_summary.Sum).ToString("0%");
                     this.TaskBarsContentRefresh();
-                    Aggregator.SendMessage($"待办事项{toDo.Title}已删除!");
+                    Aggregator.SendMessage($"待办事项『{toDo.Title}』已删除");
                 }
             }
             finally
@@ -385,7 +385,7 @@ namespace Typhoon.Workbench.ViewModels
                 App.Current.MainWindow.ShowInTaskbar = true;
                 App.Current.MainWindow.Activate();
             }
-            Aggregator.SendMessage($"待办事项{toDo.Title}到点提醒!",model:toDo,filterName:"Alarm");
+            Aggregator.SendMessage($"待办事项『{toDo.Title}』到点提醒",model:toDo,filterName:"Alarm");
             if (toDo.AlarmTimer.IsEnabled)
                 toDo.AlarmTimer.Stop();
         }
