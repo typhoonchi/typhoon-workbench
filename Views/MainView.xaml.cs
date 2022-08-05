@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms;
 using System.Windows.Input;
+using MaterialDesignThemes.Wpf;
 using Prism.Events;
 using Typhoon.Workbench.Common;
 using Typhoon.Workbench.Common.Extensions;
@@ -28,6 +29,8 @@ namespace Typhoon.Workbench.Views
             InitializeComponent();
             InitializeNotifyIcon();
 
+            this.MaxHeight = SystemParameters.MaximizedPrimaryScreenHeight;
+
             Snackbar.MessageQueue.Enqueue("Welcome back to workbench!");
 
             eventAggregator.RegisterMessage(args =>
@@ -45,9 +48,15 @@ namespace Typhoon.Workbench.Views
             btnMax.Click += (s, e) =>
             {
                 if (this.WindowState == WindowState.Maximized)
+                {
                     this.WindowState = WindowState.Normal;
+                    btnMax.Content = new PackIcon() { Kind = PackIconKind.WindowMaximize };
+                }
                 else
+                {
                     this.WindowState = WindowState.Maximized;
+                    btnMax.Content = new PackIcon() { Kind = PackIconKind.WindowRestore };
+                }
             };
             btnClose.Click += (s, e) =>
             {
@@ -64,9 +73,15 @@ namespace Typhoon.Workbench.Views
             ColorZone.MouseDoubleClick += (s, e) =>
             {
                 if (this.WindowState == WindowState.Maximized)
+                {
                     this.WindowState = WindowState.Normal;
+                    btnMax.Content = new PackIcon() { Kind = PackIconKind.WindowMaximize };
+                }
                 else
+                {
                     this.WindowState = WindowState.Maximized;
+                    btnMax.Content = new PackIcon() { Kind = PackIconKind.WindowRestore };
+                }
             };
             menuBar.SelectionChanged += (s, e) =>
             {

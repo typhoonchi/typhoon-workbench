@@ -137,8 +137,8 @@ namespace Typhoon.Workbench.ViewModels
         private void CreateMenuBar()
         {
             _menuBars.Add(new MenuBar() { Icon = "Home", Title = "首页", NameSpace = "IndexView" });
-            _menuBars.Add(new MenuBar() { Icon = "NotebookOutline", Title = "待办事项", NameSpace = "ToDoView" });
-            _menuBars.Add(new MenuBar() { Icon = "NotebookPlus", Title = "备忘录", NameSpace = "MemoView" });
+            _menuBars.Add(new MenuBar() { Icon = "FormatListChecks", Title = "待办", NameSpace = "ToDoView" });
+            _menuBars.Add(new MenuBar() { Icon = "NoteTextOutline", Title = "备忘录", NameSpace = "MemoView" });
             _menuBars.Add(new MenuBar() { Icon = "Cog", Title = "设置", NameSpace = "SettingsView" });
         }
 

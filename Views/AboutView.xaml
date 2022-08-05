@@ -19,16 +19,17 @@
                 Source="/Resources/vi.bmp">
                 <Image.Clip>
                     <EllipseGeometry
-                        Center="100,100"
-                        RadiusX="100"
-                        RadiusY="100" />
+                        Center="99.5,97"
+                        RadiusX="94.5"
+                        RadiusY="91.5" />
                 </Image.Clip>
             </Image>
             <TextBlock
                 HorizontalAlignment="Center"
                 FontSize=" 30"
-                Style="{StaticResource MaterialDesignHeadline1TextBlock}"
-                Foreground="{DynamicResource PrimaryHueMidBrush}">
+                FontWeight="Bold"
+                Foreground="{DynamicResource MaterialDesignBody}"
+                Style="{StaticResource MaterialDesignHeadline1TextBlock}">
                 Typhoon WorkStation V1.0.0
             </TextBlock>
 

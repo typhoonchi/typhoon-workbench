@@ -85,8 +85,10 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Top"
                     Panel.ZIndex="1"
+                    FontWeight="Bold"
+                    HorizontalContentAlignment="Center"
                     Background="{DynamicResource SecondaryHueMidBrush}"
-                    Foreground="{DynamicResource SecondaryHueMidForegroundBrush}"
+                    Foreground="{DynamicResource SecondaryHueDarkForegroundBrush}"
                     MessageQueue="{materialDesign:MessageQueue}"
                     Opacity="0.5" />
                 <materialDesign:ColorZone
@@ -100,7 +102,7 @@
                             <Button
                                 x:Name="btnMin"
                                 Content="{materialDesign:PackIcon Kind=WindowMinimize}"
-                                Style="{StaticResource MaterialDesignFlatMidBgButton}" />
+                                Style="{StaticResource MaterialDesignFlatMidBgButton}" Cursor="Hand" />
                             <Button
                                 x:Name="btnMax"
                                 Content="{materialDesign:PackIcon Kind=WindowMaximize}"
