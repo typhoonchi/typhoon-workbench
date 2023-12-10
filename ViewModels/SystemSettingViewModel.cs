@@ -45,8 +45,8 @@ namespace Typhoon.Workbench.ViewModels
             get { return _memoDataView; }
             set { SetProperty(ref _memoDataView, value); }
         }
-        private ObservableCollection<TodoDto> _todoDtoList;
-        public ObservableCollection<TodoDto> TodoDtoList
+        private ObservableCollection<ScheduleDto> _todoDtoList;
+        public ObservableCollection<ScheduleDto> TodoDtoList
         {
             get { return _todoDtoList; }
             set { _todoDtoList = value; RaisePropertyChanged(); }
@@ -97,7 +97,7 @@ namespace Typhoon.Workbench.ViewModels
         private async void Backup()
         {
             var todoList = await _todoService.GetAllAsync();
-            List<TodoDto> todoDtos = new();
+            List<ScheduleDto> todoDtos = new();
             foreach (var todo in todoList)
             {
                 todoDtos.Add(new()
@@ -114,7 +114,7 @@ namespace Typhoon.Workbench.ViewModels
                 });
             }
 
-            XmlSerializer todoSerializer = new(typeof(List<TodoDto>));
+            XmlSerializer todoSerializer = new(typeof(List<ScheduleDto>));
             try
             {
                 using System.IO.FileStream stream = new("todo.xml", System.IO.FileMode.Create);
@@ -153,12 +153,12 @@ namespace Typhoon.Workbench.ViewModels
 
         private async void Import()
         {
-            List<TodoDto> todoDtos = new();
-            XmlSerializer todoSerializer = new(typeof(List<TodoDto>));
+            List<ScheduleDto> todoDtos = new();
+            XmlSerializer todoSerializer = new(typeof(List<ScheduleDto>));
             try
             {
                 using System.IO.FileStream stream = new("todo.xml", System.IO.FileMode.Open);
-                todoDtos = (List<TodoDto>)todoSerializer.Deserialize(stream);
+                todoDtos = (List<ScheduleDto>)todoSerializer.Deserialize(stream);
             }
             catch (Exception)
             {

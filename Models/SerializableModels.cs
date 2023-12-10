@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Typhoon.Workbench.Models;
 
 [Serializable]
-public class TodoDto
+public class ScheduleDto
 {
     public int Id { get; set; }
     public string Title { get; set; }

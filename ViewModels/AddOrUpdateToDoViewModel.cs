@@ -25,12 +25,12 @@ namespace Typhoon.Workbench.ViewModels
             CancelCommand = new DelegateCommand(Cancel);
         }
 
-        private ToDo _model;
+        private Schedule _model;
 
         /// <summary>
         /// 新增或编辑的ToDo实体
         /// </summary>
-        public ToDo Model
+        public Schedule Model
         {
             get { return _model; }
             set { _model = value; RaisePropertyChanged(); }
@@ -130,7 +130,7 @@ namespace Typhoon.Workbench.ViewModels
         {
             if (parameters.ContainsKey("Value"))
             {
-                Model = parameters.GetValue<ToDo>("Value");
+                Model = parameters.GetValue<Schedule>("Value");
                 if (Model.Id > 0)
                 {
                     CanChangeStatus = false;

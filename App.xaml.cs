@@ -7,14 +7,31 @@ using Typhoon.Workbench.Services;
 using Typhoon.Workbench.ViewModels;
 using System.Threading;
 using System;
+using System.Runtime.InteropServices;
 
 namespace Typhoon.Workbench
 {
+
+
     /// <summary>
     /// Interaction logic for App.xaml
     /// </summary>
     public partial class App : PrismApplication
     {
+        #region win32 api
+        [DllImport("User32.dll", EntryPoint = "FindWindow")]
+        public static extern IntPtr FindWindow(string lpClassName, string lpWindowName);
+
+        [DllImport("User32.dll", EntryPoint = "SetForegroundWindow")] 
+        public static extern IntPtr SetForegroundWindow(IntPtr hwnd);
+
+        [DllImport("User32.dll", EntryPoint = "IsIconic")]
+        public static extern bool IsIconic(IntPtr hwnd);
+
+        [DllImport("User32.dll", EntryPoint = "OpenIcon")]
+        public static extern IntPtr OpenIcon(IntPtr hwnd);
+        #endregion
+
         private static Mutex _mutex;
         protected override Window CreateShell()
         {
@@ -23,11 +40,22 @@ namespace Typhoon.Workbench
 
         protected override void OnInitialized()
         {
-            _mutex = new Mutex(true, "Typhoon.Workbench", out bool ret);
-            if (!ret)
+            _mutex = new Mutex(true, "Typhoon.Workbench", out bool isNew);
+            if (!isNew)
             {
                 //MessageBox.Show("Workbench 已运行！");
                 //Environment.Exit(0);
+                //Active other window
+                var other = FindWindow(null, "Typhoon.Workbench");
+                if(other != IntPtr.Zero)
+                {
+                    SetForegroundWindow(other);
+                    if (IsIconic(other))
+                    {
+                        OpenIcon(other);
+                    }
+                }
+
                 App.Current.MainWindow.Close();
             }
 

@@ -40,8 +40,8 @@ namespace Typhoon.Workbench.Views
 
             eventAggregator.RegisterMessage(args =>
             {
-                if (args.Model is ToDo todo)
-                    _ = _dialogHostService.ShowConfirmDialog(todo.Title, todo.Content, "Root");
+                if (args.Model is Schedule shedule)
+                    _ = _dialogHostService.ShowConfirmDialog(shedule.Title, shedule.Content, "Root");
             },filterName:"Alarm");
 
             btnMin.Click += (s, e) => { this.WindowState = WindowState.Minimized; };

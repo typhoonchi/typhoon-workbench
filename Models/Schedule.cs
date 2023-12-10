@@ -10,7 +10,7 @@ using System.Windows.Threading;
 
 namespace Typhoon.Workbench.Models
 {
-    public class ToDo : BindableBase
+    public class Schedule : BindableBase
     {
         public int Id { get; set; }
         public DateTime CreateDate { get; set; }

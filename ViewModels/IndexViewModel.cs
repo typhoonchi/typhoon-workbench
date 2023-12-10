@@ -26,9 +26,9 @@ namespace Typhoon.Workbench.ViewModels
         private readonly IRegionManager _regionManager;
         public DelegateCommand<string> ExecuteCommand { get; private set; }
         //public DelegateCommand<ToDo> SelectedCommand { get; private set; }
-        public DelegateCommand<ToDo> DeleteCommand { get; private set; }
-        public DelegateCommand<ToDo> EditToDoCommand { get; private set; }
-        public DelegateCommand<ToDo> ChangeToDoStatusCommand { get; private set; }
+        public DelegateCommand<Schedule> DeleteCommand { get; private set; }
+        public DelegateCommand<Schedule> EditToDoCommand { get; private set; }
+        public DelegateCommand<Schedule> ChangeToDoStatusCommand { get; private set; }
         public DelegateCommand<Memo> EditMemoCommand { get; private set; }
         public DelegateCommand<TaskBar> NavigateCommand { get; private set; }
 
@@ -43,9 +43,9 @@ namespace Typhoon.Workbench.ViewModels
 
             ExecuteCommand = new DelegateCommand<string>(Execute);
             EditMemoCommand = new DelegateCommand<Memo>(AddOrUpdateMemo);
-            EditToDoCommand = new DelegateCommand<ToDo>(AddOrUpdateToDo);
-            ChangeToDoStatusCommand = new DelegateCommand<ToDo>(ChangeToDoStatus);
-            DeleteCommand = new DelegateCommand<ToDo>(DeleteToDo);
+            EditToDoCommand = new DelegateCommand<Schedule>(AddOrUpdateToDo);
+            ChangeToDoStatusCommand = new DelegateCommand<Schedule>(ChangeToDoStatus);
+            DeleteCommand = new DelegateCommand<Schedule>(DeleteToDo);
             NavigateCommand = new DelegateCommand<TaskBar>(Navigate);
         }
 
@@ -135,12 +135,12 @@ namespace Typhoon.Workbench.ViewModels
             }
         }
 
-        private async void AddOrUpdateToDo(ToDo toDo)
+        private async void AddOrUpdateToDo(Schedule toDo)
         {
             DialogParameters dialogParam = new();
             if (toDo != null)
             {
-                var model = new ToDo();
+                var model = new Schedule();
                 model.Id = toDo.Id;
                 model.Title = toDo.Title;
                 model.Content = toDo.Content;
@@ -153,7 +153,7 @@ namespace Typhoon.Workbench.ViewModels
             }
             else
             {
-                var model = new ToDo();
+                var model = new Schedule();
                 model.PlannedDate = DateTime.Now;
                 dialogParam.Add("Value", model);
             }
@@ -164,7 +164,7 @@ namespace Typhoon.Workbench.ViewModels
                 try
                 {
                     //UpdateLoading(true);
-                    var toDoFromDialog = dialogResult.Parameters.GetValue<ToDo>("Value");
+                    var toDoFromDialog = dialogResult.Parameters.GetValue<Schedule>("Value");
                     // Update
                     if (toDoFromDialog.Id > 0)
                     {
@@ -207,7 +207,7 @@ namespace Typhoon.Workbench.ViewModels
             }
         }
 
-        private async void ChangeToDoStatus(ToDo toDo)
+        private async void ChangeToDoStatus(Schedule toDo)
         {
             try
             {
@@ -244,7 +244,7 @@ namespace Typhoon.Workbench.ViewModels
             }
         }
 
-        private async void DeleteToDo(ToDo toDo)
+        private async void DeleteToDo(Schedule toDo)
         {
             try
             {
@@ -341,7 +341,7 @@ namespace Typhoon.Workbench.ViewModels
             TaskBars[3].Content = _summary.MemoCount.ToString();
         }
 
-        private void UpdateAlarmTimer(ToDo toDo)
+        private void UpdateAlarmTimer(Schedule toDo)
         {
             if (!toDo.EnableAlarm)
             {
@@ -376,7 +376,7 @@ namespace Typhoon.Workbench.ViewModels
             }
         }
 
-        private void ShowAlarmMessage(object sender, EventArgs e, ToDo toDo)
+        private void ShowAlarmMessage(object sender, EventArgs e, Schedule toDo)
         {
             App.Current.MainWindow.Activate();
             if (App.Current.MainWindow.WindowState == WindowState.Minimized)

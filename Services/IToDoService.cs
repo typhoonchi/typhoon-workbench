@@ -8,9 +8,9 @@ using Typhoon.Workbench.Models;
 
 namespace Typhoon.Workbench.Services
 {
-    public interface IToDoService:IBaseService<ToDo>
+    public interface IToDoService:IBaseService<Schedule>
     {
-        Task<List<ToDo>> GetAllFilterAsync(PagingParameter parameter,int status);
+        Task<List<Schedule>> GetAllFilterAsync(PagingParameter parameter,int status);
 
         Task<Summary> SummaryAsync();
         

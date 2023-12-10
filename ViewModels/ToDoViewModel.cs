@@ -21,15 +21,15 @@ namespace Typhoon.Workbench.ViewModels
         public ToDoViewModel(IToDoService service, IContainerProvider provider)
             : base(provider)
         {
-            ToDos = new ObservableCollection<ToDo>();
+            ToDos = new ObservableCollection<Schedule>();
             ExecuteCommand = new DelegateCommand<string>(Execute);
-            SelectedCommand = new DelegateCommand<ToDo>(Selected);
-            DeleteCommand = new DelegateCommand<ToDo>(Delete);
+            SelectedCommand = new DelegateCommand<Schedule>(Selected);
+            DeleteCommand = new DelegateCommand<Schedule>(Delete);
             _dialogHostService = provider.Resolve<IDialogHostService>();
             this._toDoService = service;
         }
 
-        private async void Delete(ToDo toDo)
+        private async void Delete(Schedule toDo)
         {
             try
             {
@@ -97,12 +97,12 @@ namespace Typhoon.Workbench.ViewModels
             set { _isRightDrawerOpen = value; RaisePropertyChanged(); }
         }
 
-        private ToDo _currentToDo;
+        private Schedule _currentToDo;
 
         /// <summary>
         /// 编辑选中/新增时对象
         /// </summary>
-        public ToDo CurrentToDo
+        public Schedule CurrentToDo
         {
             get { return _currentToDo; }
             set { _currentToDo = value; RaisePropertyChanged(); }
@@ -113,11 +113,11 @@ namespace Typhoon.Workbench.ViewModels
         /// </summary>
         private void Add()
         {
-            CurrentToDo = new ToDo();
+            CurrentToDo = new Schedule();
             IsRightDrawerOpen = true;
         }
 
-        private async void Selected(ToDo obj)
+        private async void Selected(Schedule obj)
         {
             try
             {
@@ -185,13 +185,13 @@ namespace Typhoon.Workbench.ViewModels
         }
 
         public DelegateCommand<string> ExecuteCommand { get; private set; }
-        public DelegateCommand<ToDo> SelectedCommand { get; private set; }
-        public DelegateCommand<ToDo> DeleteCommand { get; private set; }
+        public DelegateCommand<Schedule> SelectedCommand { get; private set; }
+        public DelegateCommand<Schedule> DeleteCommand { get; private set; }
 
-        private ObservableCollection<ToDo> toDos;
+        private ObservableCollection<Schedule> toDos;
         private readonly IToDoService _toDoService;
 
-        public ObservableCollection<ToDo> ToDos
+        public ObservableCollection<Schedule> ToDos
         {
             get { return toDos; }
             set { toDos = value; RaisePropertyChanged(); }

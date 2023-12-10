@@ -10,7 +10,7 @@ namespace Typhoon.Workbench.Services
 {
     public class WorkbenchDbContext:DbContext
     {
-        public DbSet<ToDo> ToDo { get; set; }
+        public DbSet<Schedule> Schedule { get; set; }
         public DbSet<Memo> Memo { get; set; }
         public string LocalDbPath { get; }
 

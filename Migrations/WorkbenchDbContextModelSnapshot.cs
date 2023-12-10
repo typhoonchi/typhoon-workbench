@@ -40,7 +40,7 @@ namespace Typhoon.Workbench.Migrations
                     b.ToTable("Memo");
                 });
 
-            modelBuilder.Entity("Typhoon.Workbench.Models.ToDo", b =>
+            modelBuilder.Entity("Typhoon.Workbench.Models.Schedule", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -72,7 +72,7 @@ namespace Typhoon.Workbench.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ToDo");
+                    b.ToTable("Schedule");
                 });
 #pragma warning restore 612, 618
         }

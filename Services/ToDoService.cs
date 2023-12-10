@@ -17,9 +17,9 @@ namespace Typhoon.Workbench.Services
         {
             _dbContext = new();
         }
-        public async Task<ToDo> AddAsync(ToDo entity)
+        public async Task<Schedule> AddAsync(Schedule entity)
         {
-            ToDo model = new ToDo();
+            Schedule model = new Schedule();
             model.Title = entity.Title;
             model.Content = entity.Content;
             model.Status = entity.Status;
@@ -28,17 +28,17 @@ namespace Typhoon.Workbench.Services
             model.PlannedDate = entity.PlannedDate;
             model.CompletedDate = entity.CompletedDate;
             model.EnableAlarm = entity.EnableAlarm;
-            _dbContext.ToDo.Add(model);
+            _dbContext.Schedule.Add(model);
             await _dbContext.SaveChangesAsync();
             return model;
         }
 
-        public async Task<ToDo> DeleteAsync(int id)
+        public async Task<Schedule> DeleteAsync(int id)
         {
             try
             {
-                var toDo = await _dbContext.ToDo.Where(t => t.Id == id).FirstOrDefaultAsync();
-                _dbContext.ToDo.Remove(toDo);
+                var toDo = await _dbContext.Schedule.Where(t => t.Id == id).FirstOrDefaultAsync();
+                _dbContext.Schedule.Remove(toDo);
                 if (await _dbContext.SaveChangesAsync() > 0)
                     return toDo;
                 return null;
@@ -50,12 +50,12 @@ namespace Typhoon.Workbench.Services
 
         }
 
-        public async Task<ToDo> ClearAsync()
+        public async Task<Schedule> ClearAsync()
         {
             try
             {
-                var toDo = await _dbContext.ToDo.FirstOrDefaultAsync();
-                _dbContext.ToDo.RemoveRange(_dbContext.ToDo);
+                var toDo = await _dbContext.Schedule.FirstOrDefaultAsync();
+                _dbContext.Schedule.RemoveRange(_dbContext.Schedule);
                 if (await _dbContext.SaveChangesAsync() > 0)
                     return toDo;
                 return null;
@@ -67,17 +67,17 @@ namespace Typhoon.Workbench.Services
 
         }
 
-        public async Task<List<ToDo>> GetAllAsync(PagingParameter parameter = null)
+        public async Task<List<Schedule>> GetAllAsync(PagingParameter parameter = null)
         {
             try
             {
                 if (string.IsNullOrEmpty(parameter?.Search))
                 {
-                    return await _dbContext.ToDo.ToListAsync();
+                    return await _dbContext.Schedule.ToListAsync();
                 }
                 else
                 {
-                    return await _dbContext.ToDo.Where(t => t.Title.Contains(parameter.Search)).ToListAsync();
+                    return await _dbContext.Schedule.Where(t => t.Title.Contains(parameter.Search)).ToListAsync();
                 }
             }
             catch
@@ -86,7 +86,7 @@ namespace Typhoon.Workbench.Services
             }
         }
 
-        public async Task<List<ToDo>> GetAllFilterAsync(PagingParameter parameter, int status)
+        public async Task<List<Schedule>> GetAllFilterAsync(PagingParameter parameter, int status)
         {
             var toDos = await GetAllAsync(parameter);
             if (status >= 0)
@@ -97,11 +97,11 @@ namespace Typhoon.Workbench.Services
             return toDos;
         }
 
-        public async Task<ToDo> GetFirstOfDefaultAsync(int id)
+        public async Task<Schedule> GetFirstOfDefaultAsync(int id)
         {
             try
             {
-                var toDo = await _dbContext.ToDo.Where(t => t.Id == id).FirstOrDefaultAsync();
+                var toDo = await _dbContext.Schedule.Where(t => t.Id == id).FirstOrDefaultAsync();
                 return toDo;
             }
             catch
@@ -115,7 +115,7 @@ namespace Typhoon.Workbench.Services
             try
             {
                 //待办事项结果
-                var todos = await _dbContext.ToDo.Where(t => t.Status == 0).ToListAsync();
+                var todos = await _dbContext.Schedule.Where(t => t.Status == 0).ToListAsync();
                 var memos = await _dbContext.Memo.ToListAsync();
 
                 //备忘录结果
@@ -127,7 +127,7 @@ namespace Typhoon.Workbench.Services
                 summary.CompletedCount = todos.Where(t => t.Status == 1).Count(); //统计完成数量
                 summary.CompletedRatio = (summary.CompletedCount / (double)summary.Sum).ToString("0%"); //统计完成率
                 summary.MemoCount = memos.Count;  //汇总备忘录数量
-                summary.ToDoList = new ObservableCollection<ToDo>(todos);
+                summary.ToDoList = new ObservableCollection<Schedule>(todos);
                 summary.MemoList = new ObservableCollection<Memo>(memos);
                 return summary;
             }
@@ -139,11 +139,11 @@ namespace Typhoon.Workbench.Services
 
         }
 
-        public async Task<ToDo> UpdateAsync(ToDo entity)
+        public async Task<Schedule> UpdateAsync(Schedule entity)
         {
             try
             {
-                var toDo = await _dbContext.ToDo.Where(t => t.Id == entity.Id).FirstOrDefaultAsync();
+                var toDo = await _dbContext.Schedule.Where(t => t.Id == entity.Id).FirstOrDefaultAsync();
 
                 toDo.Title = entity.Title;
                 toDo.Content = entity.Content;
