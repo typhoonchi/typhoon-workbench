@@ -20,32 +20,36 @@ namespace Typhoon.Workbench.ViewModels
 {
     public class IndexViewModel : NavigationViewModel
     {
-        private readonly IToDoService _toDoService;
+        private readonly IScheduleService _scheduleService;
         private readonly IMemoService _memoService;
         private readonly IDialogHostService _dialogHostService;
         private readonly IRegionManager _regionManager;
         public DelegateCommand<string> ExecuteCommand { get; private set; }
-        //public DelegateCommand<ToDo> SelectedCommand { get; private set; }
-        public DelegateCommand<Schedule> DeleteCommand { get; private set; }
-        public DelegateCommand<Schedule> EditToDoCommand { get; private set; }
-        public DelegateCommand<Schedule> ChangeToDoStatusCommand { get; private set; }
+        //public DelegateCommand<Schedule> SelectedCommand { get; private set; }
+        public DelegateCommand<Schedule> DeleteScheduleCommand { get; private set; }
+        public DelegateCommand<Schedule> EditScheduleCommand { get; private set; }
+        public DelegateCommand<Schedule> ChangeScheduleStatusCommand { get; private set; }
+        public DelegateCommand<Memo> DeleteMemoCommand { get; private set; }
         public DelegateCommand<Memo> EditMemoCommand { get; private set; }
+        public DelegateCommand<Memo> ChangeMemoStatusCommand { get; private set; }
         public DelegateCommand<TaskBar> NavigateCommand { get; private set; }
 
         public IndexViewModel(IContainerProvider containerProvider, IDialogHostService dialogHostService) : base(containerProvider)
         {
             Title = $"{DateTime.Now.GetDateTimeFormats('D')[1].ToString()}";
             CreateTaskBars();
-            _toDoService = containerProvider.Resolve<IToDoService>();
+            _scheduleService = containerProvider.Resolve<IScheduleService>();
             _dialogHostService = containerProvider.Resolve<IDialogHostService>();
             _memoService = containerProvider.Resolve<IMemoService>();
             _regionManager = containerProvider.Resolve<IRegionManager>();
 
             ExecuteCommand = new DelegateCommand<string>(Execute);
+            EditScheduleCommand = new DelegateCommand<Schedule>(AddOrUpdateSchedule);
+            ChangeScheduleStatusCommand = new DelegateCommand<Schedule>(ChangeScheduleStatus);
+            DeleteScheduleCommand = new DelegateCommand<Schedule>(DeleteSchedule);
             EditMemoCommand = new DelegateCommand<Memo>(AddOrUpdateMemo);
-            EditToDoCommand = new DelegateCommand<Schedule>(AddOrUpdateToDo);
-            ChangeToDoStatusCommand = new DelegateCommand<Schedule>(ChangeToDoStatus);
-            DeleteCommand = new DelegateCommand<Schedule>(DeleteToDo);
+            ChangeMemoStatusCommand = new DelegateCommand<Memo>(ChangeMemoStatus);
+            DeleteMemoCommand = new DelegateCommand<Memo>(DeleteMemo);
             NavigateCommand = new DelegateCommand<TaskBar>(Navigate);
         }
 
@@ -53,7 +57,7 @@ namespace Typhoon.Workbench.ViewModels
         {
             if (string.IsNullOrEmpty(taskBar.Target))
                 return;
-            if (taskBar.Target == "ToDoView")
+            if (taskBar.Target == "ScheduleView")
             {
                 var mainWindow = (MainView)App.Current.MainWindow;
                 var mainViewModel = mainWindow.DataContext as MainViewModel;
@@ -68,7 +72,7 @@ namespace Typhoon.Workbench.ViewModels
             NavigationParameters keyValuePairs = new NavigationParameters();
             if (taskBar.Title == "已完成")
             {
-                keyValuePairs.Add("Value", 2); // In ToDoView, Combox已完成的筛选序号为2
+                keyValuePairs.Add("Value", 2); // In ScheduleView, Combox已完成的筛选序号为2
             }
             _regionManager.Regions[PrismManager.MainViewRegionName].RequestNavigate(taskBar.Target, keyValuePairs);
            
@@ -77,7 +81,7 @@ namespace Typhoon.Workbench.ViewModels
         {
             switch (obj)
             {
-                case "新增待办": AddOrUpdateToDo(null); break;
+                case "新增待办": AddOrUpdateSchedule(null); break;
                 case "新增备忘录": AddOrUpdateMemo(null); break;
             }
         }
@@ -91,6 +95,7 @@ namespace Typhoon.Workbench.ViewModels
                 model.Id = memo.Id;
                 model.Title = memo.Title;
                 model.Content = memo.Content;
+                model.Status = memo.Status;
                 model.UpdateDate = memo.UpdateDate;
                 model.CreateDate = memo.CreateDate;
                 dialogParam.Add("Value", model);
@@ -135,20 +140,20 @@ namespace Typhoon.Workbench.ViewModels
             }
         }
 
-        private async void AddOrUpdateToDo(Schedule toDo)
+        private async void AddOrUpdateSchedule(Schedule schedule)
         {
             DialogParameters dialogParam = new();
-            if (toDo != null)
+            if (schedule != null)
             {
                 var model = new Schedule();
-                model.Id = toDo.Id;
-                model.Title = toDo.Title;
-                model.Content = toDo.Content;
-                model.UpdateDate = toDo.UpdateDate;
-                model.CreateDate = toDo.CreateDate;
-                model.CompletedDate = toDo.CompletedDate;
-                model.PlannedDate = toDo.PlannedDate == DateTime.MinValue ? DateTime.Now : toDo.PlannedDate;
-                model.EnableAlarm = toDo.EnableAlarm;
+                model.Id = schedule.Id;
+                model.Title = schedule.Title;
+                model.Content = schedule.Content;
+                model.UpdateDate = schedule.UpdateDate;
+                model.CreateDate = schedule.CreateDate;
+                model.CompletedDate = schedule.CompletedDate;
+                model.PlannedDate = schedule.PlannedDate == DateTime.MinValue ? DateTime.Now : schedule.PlannedDate;
+                model.EnableAlarm = schedule.EnableAlarm;
                 dialogParam.Add("Value", model);
             }
             else
@@ -158,41 +163,41 @@ namespace Typhoon.Workbench.ViewModels
                 dialogParam.Add("Value", model);
             }
 
-            var dialogResult = await _dialogHostService.ShowDialog("AddOrUpdateToDoView", dialogParam);
+            var dialogResult = await _dialogHostService.ShowDialog("AddOrUpdateScheduleView", dialogParam);
             if (dialogResult.Result == ButtonResult.OK)
             {
                 try
                 {
                     //UpdateLoading(true);
-                    var toDoFromDialog = dialogResult.Parameters.GetValue<Schedule>("Value");
+                    var scheduelFromDialog = dialogResult.Parameters.GetValue<Schedule>("Value");
                     // Update
-                    if (toDoFromDialog.Id > 0)
+                    if (scheduelFromDialog.Id > 0)
                     {
-                        var updateResult = await _toDoService.UpdateAsync(toDoFromDialog);
+                        var updateResult = await _scheduleService.UpdateAsync(scheduelFromDialog);
                         if (updateResult is not null)
                         {
-                            var todoModel = _summary.ToDoList.FirstOrDefault(t => t.Id.Equals(toDoFromDialog.Id));
-                            if (todoModel != null)
+                            var scheduleModel = _summary.ScheduleList.FirstOrDefault(t => t.Id.Equals(scheduelFromDialog.Id));
+                            if (scheduleModel != null)
                             {
-                                todoModel.Title = updateResult.Title;
-                                todoModel.Content = updateResult.Content;
-                                todoModel.UpdateDate = updateResult.UpdateDate;
-                                todoModel.EnableAlarm = updateResult.EnableAlarm;
-                                todoModel.PlannedDate = updateResult.PlannedDate;
-                                UpdateAlarmTimer(todoModel);
-                                Aggregator.SendMessage($"待办事项『{todoModel.Title}』已更新");
+                                scheduleModel.Title = updateResult.Title;
+                                scheduleModel.Content = updateResult.Content;
+                                scheduleModel.UpdateDate = updateResult.UpdateDate;
+                                scheduleModel.EnableAlarm = updateResult.EnableAlarm;
+                                scheduleModel.PlannedDate = updateResult.PlannedDate;
+                                UpdateAlarmTimer(scheduleModel);
+                                Aggregator.SendMessage($"待办事项『{scheduleModel.Title}』已更新");
                             }
                         }
                     }
                     // Add
                     else
                     {
-                        var addResult = await _toDoService.AddAsync(toDoFromDialog);
+                        var addResult = await _scheduleService.AddAsync(scheduelFromDialog);
                         if (addResult is not null)
                         {
-                            _summary.ToDoList.Add(addResult);
-                            _summary.Sum = _summary.ToDoList.Count;
-                            _summary.CompletedCount = _summary.ToDoList.Where(t => t.Status == 1).ToList().Count;
+                            _summary.ScheduleList.Add(addResult);
+                            _summary.Sum = _summary.ScheduleList.Count;
+                            _summary.CompletedCount = _summary.ScheduleList.Where(t => t.Status == 1).ToList().Count;
                             _summary.CompletedRatio = (_summary.CompletedCount / (double)_summary.Sum).ToString("0%");
                             this.TaskBarsContentRefresh();
                             Aggregator.SendMessage($"新增待办事项『{addResult.Title}』");
@@ -207,33 +212,32 @@ namespace Typhoon.Workbench.ViewModels
             }
         }
 
-        private async void ChangeToDoStatus(Schedule toDo)
+        private async void ChangeScheduleStatus(Schedule schedule)
         {
             try
             {
                 //UpdateLoading(true);
                
-                if (toDo.Status == 1)
+                if (schedule.Status == 1)
                 {
-                    toDo.EnableAlarm = false;
-                   
-                    toDo.CompletedDate = DateTime.Now;
+                    schedule.EnableAlarm = false;
+                    schedule.CompletedDate = DateTime.Now;
                 }
-                var updateResult = await _toDoService.UpdateAsync(toDo);
+                var updateResult = await _scheduleService.UpdateAsync(schedule);
                 if (updateResult is not null)
                 {
-                    var todo = _summary.ToDoList.FirstOrDefault(t => t.Id.Equals(toDo.Id));
-                    if (todo != null)
+                    var result = _summary.ScheduleList.FirstOrDefault(t => t.Id.Equals(schedule.Id));
+                    if (result != null)
                     {
-                        //_summary.ToDoList.Remove(todo);
-                        _summary.CompletedCount = _summary.ToDoList.Where(t => t.Status == 1).ToList().Count; ;
+                        //_summary.ScheduleList.Remove(Schedule);
+                        _summary.CompletedCount = _summary.ScheduleList.Where(t => t.Status == 1).ToList().Count; ;
                         _summary.CompletedRatio = (_summary.CompletedCount / (double)_summary.Sum).ToString("0%");
                         this.TaskBarsContentRefresh();
-                        UpdateAlarmTimer(toDo);
-                        if (todo.Status == 1)
-                            Aggregator.SendMessage($"待办事项『{todo.Title}』已完成");
+                        UpdateAlarmTimer(schedule);
+                        if (schedule.Status == 1)
+                            Aggregator.SendMessage($"待办事项『{schedule.Title}』已完成");
                         else
-                            Aggregator.SendMessage($"待办事项『{todo.Title}』未完成");
+                            Aggregator.SendMessage($"待办事项『{schedule.Title}』未完成");
                     }
 
                 }
@@ -244,23 +248,26 @@ namespace Typhoon.Workbench.ViewModels
             }
         }
 
-        private async void DeleteToDo(Schedule toDo)
+        private async void ChangeMemoStatus(Memo memo)
         {
             try
             {
-                var dialogResult = await _dialogHostService.ShowConfirmDialog("提示", $"确认删除待办事项:{toDo.Title} ?");
-                if (dialogResult.Result != Prism.Services.Dialogs.ButtonResult.OK) return;
-
                 //UpdateLoading(true);
-                var deleteResult = await _toDoService.DeleteAsync(toDo.Id);
-                if (deleteResult is not null)
+
+                var updateResult = await _memoService.UpdateAsync(memo);
+                if (updateResult is not null)
                 {
-                    _summary.ToDoList.Remove(deleteResult);
-                    _summary.Sum = _summary.ToDoList.Count;
-                    _summary.CompletedCount = _summary.ToDoList.Where(t => t.Status == 1).ToList().Count; ;
-                    _summary.CompletedRatio = (_summary.CompletedCount / (double)_summary.Sum).ToString("0%");
-                    this.TaskBarsContentRefresh();
-                    Aggregator.SendMessage($"待办事项『{toDo.Title}』已删除");
+                    var result = _summary.MemoList.FirstOrDefault(t => t.Id.Equals(memo.Id));
+                    if (result != null)
+                    {
+                        
+                        this.TaskBarsContentRefresh();
+                       
+                        if (memo.Status == 1)
+                            Aggregator.SendMessage($"备忘录『{memo.Title}』已隐藏");
+                        
+                    }
+
                 }
             }
             finally
@@ -268,9 +275,58 @@ namespace Typhoon.Workbench.ViewModels
                 //UpdateLoading(false);
             }
         }
+
+        private async void DeleteSchedule(Schedule schedule)
+        {
+            try
+            {
+                var dialogResult = await _dialogHostService.ShowConfirmDialog("提示", $"确认删除待办事项:{schedule.Title} ?");
+                if (dialogResult.Result != Prism.Services.Dialogs.ButtonResult.OK) return;
+
+                //UpdateLoading(true);
+                var deleteResult = await _scheduleService.DeleteAsync(schedule.Id);
+                if (deleteResult is not null)
+                {
+                    _summary.ScheduleList.Remove(deleteResult);
+                    _summary.Sum = _summary.ScheduleList.Count;
+                    _summary.CompletedCount = _summary.ScheduleList.Where(t => t.Status == 1).ToList().Count; ;
+                    _summary.CompletedRatio = (_summary.CompletedCount / (double)_summary.Sum).ToString("0%");
+                    this.TaskBarsContentRefresh();
+                    Aggregator.SendMessage($"待办事项『{schedule.Title}』已删除");
+                }
+            }
+            finally
+            {
+                //UpdateLoading(false);
+            }
+        }
+
+        private async void DeleteMemo(Memo memo)
+        {
+            try
+            {
+                var dialogResult = await _dialogHostService.ShowConfirmDialog("提示", $"确认删除备忘录:{memo.Title} ?");
+                if (dialogResult.Result != Prism.Services.Dialogs.ButtonResult.OK) return;
+
+                //UpdateLoading(true);
+                var deleteResult = await _memoService.DeleteAsync(memo.Id);
+                if (deleteResult is not null)
+                {
+                    _summary.MemoList.Remove(deleteResult);
+                    _summary.MemoCount = _summary.MemoList.Count;
+                    this.TaskBarsContentRefresh();
+                    Aggregator.SendMessage($"备忘录『{memo.Title}』已删除");
+                }
+            }
+            finally
+            {
+                //UpdateLoading(false);
+            }
+        }
+
         public override async void OnNavigatedTo(NavigationContext navigationContext)
         {
-            var summaryResult = await _toDoService.SummaryAsync();
+            var summaryResult = await _scheduleService.SummaryAsync();
             if (summaryResult is not null)
             {
                 Summary = summaryResult;
@@ -327,56 +383,57 @@ namespace Typhoon.Workbench.ViewModels
         private void CreateTaskBars()
         {
             TaskBars = new ObservableCollection<TaskBar>();
-            TaskBars.Add(new TaskBar() { Icon = "FormatListChecks", Title = "汇总", Color = "#FF0CA0FF", Target = "ToDoView" });
-            TaskBars.Add(new TaskBar() { Icon = "CheckboxMarkedCirclePlusOutline", Title = "已完成", Color = "#FF1ECA3A", Target = "ToDoView" });
+            TaskBars.Add(new TaskBar() { Icon = "FormatListChecks", Title = "汇总", Color = "#FF0CA0FF", Target = "ScheduleView" });
+            TaskBars.Add(new TaskBar() { Icon = "CheckboxMarkedCirclePlusOutline", Title = "已完成", Color = "#FF1ECA3A", Target = "ScheduleView" });
             TaskBars.Add(new TaskBar() { Icon = "CheckAll", Title = "完成率", Color = "#FF02C6DC", Target = "" });
             TaskBars.Add(new TaskBar() { Icon = "NoteTextOutline", Title = "备忘录", Color = "#FFFFA000", Target = "MemoView" });
         }
 
         private void TaskBarsContentRefresh()
         {
+            Title = $"{DateTime.Now.GetDateTimeFormats('D')[1].ToString()}";
             TaskBars[0].Content = _summary.Sum.ToString();
             TaskBars[1].Content = _summary.CompletedCount.ToString();
             TaskBars[2].Content = _summary.CompletedRatio;
             TaskBars[3].Content = _summary.MemoCount.ToString();
         }
 
-        private void UpdateAlarmTimer(Schedule toDo)
+        private void UpdateAlarmTimer(Schedule schedule)
         {
-            if (!toDo.EnableAlarm)
+            if (!schedule.EnableAlarm)
             {
-                if (toDo.AlarmTimer is null)
+                if (schedule.AlarmTimer is null)
                     return;
-                else if (toDo.AlarmTimer.IsEnabled)
-                    toDo.AlarmTimer.Stop();
+                else if (schedule.AlarmTimer.IsEnabled)
+                    schedule.AlarmTimer.Stop();
             }
             else
             {
-                if (toDo.PlannedDate <= DateTime.Now)
+                if (schedule.PlannedDate <= DateTime.Now)
                     return;
                 //超过24小时，不设提醒
-                if (toDo.PlannedDate > DateTime.Now.AddDays(1))
+                if (schedule.PlannedDate > DateTime.Now.AddDays(1))
                     return;
-                if (toDo.AlarmTimer is null)
+                if (schedule.AlarmTimer is null)
                 {
-                    toDo.AlarmTimer = new();
-                    toDo.AlarmTimer.Tick += (s, e) => ShowAlarmMessage(s, e, toDo);
+                    schedule.AlarmTimer = new();
+                    schedule.AlarmTimer.Tick += (s, e) => ShowAlarmMessage(s, e, schedule);
                 }
 
-                toDo.AlarmTimer.Interval = toDo.PlannedDate.Subtract(DateTime.Now);
-                toDo.AlarmTimer.Start();
+                schedule.AlarmTimer.Interval = schedule.PlannedDate.Subtract(DateTime.Now);
+                schedule.AlarmTimer.Start();
             }
         }
 
         private void UpdateAlarmTimerList()
         {
-            foreach(var toDo in _summary.ToDoList)
+            foreach(var schedule in _summary.ScheduleList)
             {
-                UpdateAlarmTimer(toDo);
+                UpdateAlarmTimer(schedule);
             }
         }
 
-        private void ShowAlarmMessage(object sender, EventArgs e, Schedule toDo)
+        private void ShowAlarmMessage(object sender, EventArgs e, Schedule schedule)
         {
             App.Current.MainWindow.Activate();
             if (App.Current.MainWindow.WindowState == WindowState.Minimized)
@@ -385,9 +442,9 @@ namespace Typhoon.Workbench.ViewModels
                 App.Current.MainWindow.ShowInTaskbar = true;
                 App.Current.MainWindow.Activate();
             }
-            Aggregator.SendMessage($"待办事项『{toDo.Title}』到点提醒",model:toDo,filterName:"Alarm");
-            if (toDo.AlarmTimer.IsEnabled)
-                toDo.AlarmTimer.Stop();
+            Aggregator.SendMessage($"待办事项『{schedule.Title}』到点提醒",model:schedule,filterName:"Alarm");
+            if (schedule.AlarmTimer.IsEnabled)
+                schedule.AlarmTimer.Stop();
         }
     }
 }

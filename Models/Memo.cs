@@ -26,5 +26,12 @@ namespace Typhoon.Workbench.Models
             get { return _content; }
             set { SetProperty(ref _content, value); }
         }
+
+        private int _status;
+        public int Status
+        {
+            get { return _status; }
+            set { SetProperty(ref _status, value); }
+        }
     }
 }

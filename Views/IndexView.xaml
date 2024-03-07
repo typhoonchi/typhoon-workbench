@@ -159,32 +159,33 @@
                 </DockPanel>
 
                 <ListBox
-                    x:Name="toDoList"
+                    x:Name="scheduleList"
                     HorizontalContentAlignment="Stretch"
-                    ItemsSource="{Binding Summary.ToDoList}"
+                    ItemsSource="{Binding Summary.ScheduleList}"
                     ScrollViewer.VerticalScrollBarVisibility="Hidden">
 
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="MouseDoubleClick">
-                            <i:InvokeCommandAction Command="{Binding EditToDoCommand}" CommandParameter="{Binding ElementName=toDoList, Path=SelectedItem}" />
+                            <i:InvokeCommandAction Command="{Binding EditScheduleCommand}" CommandParameter="{Binding ElementName=scheduleList, Path=SelectedItem}" />
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
 
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <DockPanel MaxHeight="80" LastChildFill="False">
+                            <DockPanel MaxHeight="120" LastChildFill="False">
                                 <materialDesign:PopupBox
                                     HorizontalAlignment="Right"
                                     Panel.ZIndex="1"
                                     DockPanel.Dock="Right">
                                     <Button
-                                        Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ItemsControl}}"
-                                        CommandParameter="{Binding}"
-                                        Content="删除" />
+                                        Command="{Binding DataContext.DeleteScheduleCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}">
+                                        <TextBlock>删除</TextBlock>
+                                    </Button>
                                 </materialDesign:PopupBox>
                                 <ToggleButton
                                     Margin="10"
-                                    Command="{Binding DataContext.ChangeToDoStatusCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ItemsControl}}"
+                                    Command="{Binding DataContext.ChangeScheduleStatusCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ItemsControl}}"
                                     CommandParameter="{Binding}"
                                     DockPanel.Dock="Right"
                                     IsChecked="{Binding Status, Converter={StaticResource intToBool}}"
@@ -238,30 +239,50 @@
 
                 <ListBox
                     x:Name="memoList"
+                    HorizontalContentAlignment="Stretch"
                     ItemsSource="{Binding Summary.MemoList}"
                     ScrollViewer.VerticalScrollBarVisibility="Hidden">
+                    
                     <i:Interaction.Triggers>
                         <i:EventTrigger EventName="MouseDoubleClick">
                             <i:InvokeCommandAction Command="{Binding EditMemoCommand}" CommandParameter="{Binding ElementName=memoList, Path=SelectedItem}" />
                         </i:EventTrigger>
                     </i:Interaction.Triggers>
+                    
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel MaxHeight="80">
-                                <TextBlock
+                            <DockPanel MaxHeight="120" LastChildFill="False">
+                                <materialDesign:PopupBox
+                                    HorizontalAlignment="Right"
+                                    Panel.ZIndex="1"
+                                    DockPanel.Dock="Right">
+                                    <Button
+                                        Command="{Binding DataContext.DeleteMemoCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}"
+                                        Content="删除" />
+                                </materialDesign:PopupBox>
+                                <ToggleButton
+                                    Margin="10"
+                                    Command="{Binding DataContext.ChangeMemoStatusCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ItemsControl}}"
+                                    CommandParameter="{Binding}"
+                                    DockPanel.Dock="Right"
+                                    IsChecked="{Binding Status, Converter={StaticResource intToBool}}"
+                                    Style="{StaticResource MaterialDesignSwitchToggleButton}" />
+                                <StackPanel>
+                                    <TextBlock
                                     FontSize="16"
                                     FontWeight="Bold"
                                     Text="{Binding Title}" />
-                                <TextBlock
+                                    <TextBlock
                                     Margin="0,5"
                                     Opacity="0.5"
                                     Text="{Binding Content}" />
-                            </StackPanel>
+                                </StackPanel>
+                            </DockPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
             </DockPanel>
         </Grid>
-
     </Grid>
 </UserControl>

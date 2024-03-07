@@ -15,7 +15,7 @@ namespace Typhoon.Workbench.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "6.0.6");
+            modelBuilder.HasAnnotation("ProductVersion", "8.0.0");
 
             modelBuilder.Entity("Typhoon.Workbench.Models.Memo", b =>
                 {
@@ -28,6 +28,9 @@ namespace Typhoon.Workbench.Migrations
 
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Title")
                         .HasColumnType("TEXT");

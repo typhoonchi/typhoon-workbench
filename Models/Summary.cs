@@ -53,17 +53,17 @@ namespace Typhoon.Workbench.Models
             set { SetProperty(ref _completedRatio, value); }
         }
 
-        private ObservableCollection<Schedule> _todoList;
+        private ObservableCollection<Schedule> _scheduleList;
         private ObservableCollection<Memo> _memoList;
         //private ObservableCollection<DispatcherTimer> _alarmTimerList;
 
         /// <summary>
         /// 待办事项列表
         /// </summary>
-        public ObservableCollection<Schedule> ToDoList
+        public ObservableCollection<Schedule> ScheduleList
         {
-            get { return _todoList; }
-            set { SetProperty(ref _todoList, value); }
+            get { return _scheduleList; }
+            set { SetProperty(ref _scheduleList, value); }
         }
 
         /// <summary>

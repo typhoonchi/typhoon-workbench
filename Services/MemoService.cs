@@ -21,6 +21,7 @@ namespace Typhoon.Workbench.Services
             Memo model = new();
             model.Title = entity.Title;
             model.Content = entity.Content;
+            model.Status = entity.Status;
             model.CreateDate = model.CreateDate == DateTime.MinValue ? DateTime.Now : entity.CreateDate;
             model.UpdateDate = model.UpdateDate == DateTime.MinValue ? DateTime.Now : entity.UpdateDate;
             _dbContext.Memo.Add(model);
@@ -100,6 +101,7 @@ namespace Typhoon.Workbench.Services
 
                 memo.Title = entity.Title;
                 memo.Content = entity.Content;
+                memo.Status = entity.Status;
                 memo.UpdateDate = DateTime.Now;
 
                 if (await _dbContext.SaveChangesAsync() > 0)

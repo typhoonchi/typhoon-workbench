@@ -10,10 +10,10 @@ using Typhoon.Workbench.Models;
 
 namespace Typhoon.Workbench.Services
 {
-    public class ToDoService : IToDoService
+    public class ScheduleService : IScheduleService
     {
         private readonly WorkbenchDbContext _dbContext;
-        public ToDoService()
+        public ScheduleService()
         {
             _dbContext = new();
         }
@@ -37,10 +37,10 @@ namespace Typhoon.Workbench.Services
         {
             try
             {
-                var toDo = await _dbContext.Schedule.Where(t => t.Id == id).FirstOrDefaultAsync();
-                _dbContext.Schedule.Remove(toDo);
+                var schedule = await _dbContext.Schedule.Where(t => t.Id == id).FirstOrDefaultAsync();
+                _dbContext.Schedule.Remove(schedule);
                 if (await _dbContext.SaveChangesAsync() > 0)
-                    return toDo;
+                    return schedule;
                 return null;
             }
             catch (Exception /*ex*/)
@@ -54,10 +54,10 @@ namespace Typhoon.Workbench.Services
         {
             try
             {
-                var toDo = await _dbContext.Schedule.FirstOrDefaultAsync();
+                var schedule = await _dbContext.Schedule.FirstOrDefaultAsync();
                 _dbContext.Schedule.RemoveRange(_dbContext.Schedule);
                 if (await _dbContext.SaveChangesAsync() > 0)
-                    return toDo;
+                    return schedule;
                 return null;
             }
             catch (Exception /*ex*/)
@@ -88,21 +88,21 @@ namespace Typhoon.Workbench.Services
 
         public async Task<List<Schedule>> GetAllFilterAsync(PagingParameter parameter, int status)
         {
-            var toDos = await GetAllAsync(parameter);
+            var schedule = await GetAllAsync(parameter);
             if (status >= 0)
             {
-                return toDos.Where(t => t.Status == status).ToList();
+                return schedule.Where(t => t.Status == status).ToList();
             }
 
-            return toDos;
+            return schedule;
         }
 
         public async Task<Schedule> GetFirstOfDefaultAsync(int id)
         {
             try
             {
-                var toDo = await _dbContext.Schedule.Where(t => t.Id == id).FirstOrDefaultAsync();
-                return toDo;
+                var schedule = await _dbContext.Schedule.Where(t => t.Id == id).FirstOrDefaultAsync();
+                return schedule;
             }
             catch
             {
@@ -115,7 +115,7 @@ namespace Typhoon.Workbench.Services
             try
             {
                 //待办事项结果
-                var todos = await _dbContext.Schedule.Where(t => t.Status == 0).ToListAsync();
+                var schedules = await _dbContext.Schedule.Where(t => t.Status == 0).ToListAsync();
                 var memos = await _dbContext.Memo.ToListAsync();
 
                 //备忘录结果
@@ -123,12 +123,12 @@ namespace Typhoon.Workbench.Services
                 //    orderBy: source => source.OrderByDescending(t => t.CreateDate));
 
                 Summary summary = new Summary();
-                summary.Sum = todos.Count(); //汇总待办事项数量
-                summary.CompletedCount = todos.Where(t => t.Status == 1).Count(); //统计完成数量
+                summary.Sum = schedules.Count(); //汇总待办事项数量
+                summary.CompletedCount = schedules.Where(t => t.Status == 1).Count(); //统计完成数量
                 summary.CompletedRatio = (summary.CompletedCount / (double)summary.Sum).ToString("0%"); //统计完成率
                 summary.MemoCount = memos.Count;  //汇总备忘录数量
-                summary.ToDoList = new ObservableCollection<Schedule>(todos);
-                summary.MemoList = new ObservableCollection<Memo>(memos);
+                summary.ScheduleList = new ObservableCollection<Schedule>(schedules);
+                summary.MemoList = new ObservableCollection<Memo>(memos.Where(t => t.Status == 0).ToList());
                 return summary;
             }
             catch (Exception /*ex*/)
@@ -143,18 +143,18 @@ namespace Typhoon.Workbench.Services
         {
             try
             {
-                var toDo = await _dbContext.Schedule.Where(t => t.Id == entity.Id).FirstOrDefaultAsync();
+                var schedule = await _dbContext.Schedule.Where(t => t.Id == entity.Id).FirstOrDefaultAsync();
 
-                toDo.Title = entity.Title;
-                toDo.Content = entity.Content;
-                toDo.Status = entity.Status;
-                toDo.UpdateDate = DateTime.Now;
-                toDo.PlannedDate = entity.PlannedDate;
-                toDo.CompletedDate =entity.CompletedDate;
-                toDo.EnableAlarm = entity.EnableAlarm;
+                schedule.Title = entity.Title;
+                schedule.Content = entity.Content;
+                schedule.Status = entity.Status;
+                schedule.UpdateDate = DateTime.Now;
+                schedule.PlannedDate = entity.PlannedDate;
+                schedule.CompletedDate =entity.CompletedDate;
+                schedule.EnableAlarm = entity.EnableAlarm;
 
                 if (await _dbContext.SaveChangesAsync() > 0)
-                    return toDo;
+                    return schedule;
                 return null;
             }
             catch (Exception /*ex*/)

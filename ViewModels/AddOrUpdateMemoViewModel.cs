@@ -26,7 +26,7 @@ namespace Typhoon.Workbench.ViewModels
 
         private Memo model;
         /// <summary>
-        /// 新增或编辑的ToDo实体
+        /// 新增或编辑的Memo实体
         /// </summary>
         public Memo Model
         {

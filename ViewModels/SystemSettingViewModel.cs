@@ -16,14 +16,14 @@ namespace Typhoon.Workbench.ViewModels
 {
     public class SystemSettingViewModel : BindableBase
     {
-        public SystemSettingViewModel(IToDoService todoService,IMemoService memoService)
+        public SystemSettingViewModel(IScheduleService scheduleService,IMemoService memoService)
         {
             LoadCommand = new DelegateCommand(Load);
             BackupCommand = new DelegateCommand(Backup);
             ImportCommand = new DelegateCommand(Import);
-            _todoService = todoService;
+            _scheduleService = scheduleService;
             _memoService = memoService;
-            TodoDtoList = new();
+            ScheduleDtoList = new();
             MemoDtoList = new();
         }
 
@@ -31,25 +31,25 @@ namespace Typhoon.Workbench.ViewModels
         public DelegateCommand BackupCommand { get; set; }
         public DelegateCommand ImportCommand { get; set; }
 
-        private IToDoService _todoService;
+        private IScheduleService _scheduleService;
         private IMemoService _memoService;
-        private DataView _todoDataView;
+        private DataView _scheduleDataView;
         private DataView _memoDataView;
-        public DataView TodoDataView
+        public DataView ScheduleDataView
         {
-            get { return _todoDataView; }
-            set { SetProperty(ref _todoDataView, value); }
+            get { return _scheduleDataView; }
+            set { SetProperty(ref _scheduleDataView, value); }
         }
         public DataView MemoDataView
         {
             get { return _memoDataView; }
             set { SetProperty(ref _memoDataView, value); }
         }
-        private ObservableCollection<ScheduleDto> _todoDtoList;
-        public ObservableCollection<ScheduleDto> TodoDtoList
+        private ObservableCollection<ScheduleDto> _scheduleDtoList;
+        public ObservableCollection<ScheduleDto> ScheduleDtoList
         {
-            get { return _todoDtoList; }
-            set { _todoDtoList = value; RaisePropertyChanged(); }
+            get { return _scheduleDtoList; }
+            set { _scheduleDtoList = value; RaisePropertyChanged(); }
         }
 
         private ObservableCollection<MemoDto> _memoDtoList;
@@ -61,21 +61,21 @@ namespace Typhoon.Workbench.ViewModels
 
         private async void Load()
         {
-            TodoDtoList.Clear();
-            var todoList = await _todoService.GetAllAsync();
-            foreach (var todo in todoList)
+            ScheduleDtoList.Clear();
+            var scheduleList = await _scheduleService.GetAllAsync();
+            foreach (var schedule in scheduleList)
             {
-                TodoDtoList.Add(new()
+                ScheduleDtoList.Add(new()
                 {
-                    Id = todo.Id,
-                    Title = todo.Title,
-                    Content = todo.Content,
-                    Status = todo.Status,
-                    EnableAlarm = todo.EnableAlarm,
-                    CreateDate = todo.CreateDate,
-                    UpdateDate = todo.UpdateDate,
-                    PlannedDate = todo.PlannedDate,
-                    CompletedDate = todo.CompletedDate
+                    Id = schedule.Id,
+                    Title = schedule.Title,
+                    Content = schedule.Content,
+                    Status = schedule.Status,
+                    EnableAlarm = schedule.EnableAlarm,
+                    CreateDate = schedule.CreateDate,
+                    UpdateDate = schedule.UpdateDate,
+                    PlannedDate = schedule.PlannedDate,
+                    CompletedDate = schedule.CompletedDate
                 });
             }
 
@@ -88,6 +88,7 @@ namespace Typhoon.Workbench.ViewModels
                     Id = memo.Id,
                     Title = memo.Title,
                     Content = memo.Content,
+                    Status = memo.Status,
                     CreateDate = memo.CreateDate,
                     UpdateDate = memo.UpdateDate,
                 });
@@ -96,29 +97,29 @@ namespace Typhoon.Workbench.ViewModels
 
         private async void Backup()
         {
-            var todoList = await _todoService.GetAllAsync();
-            List<ScheduleDto> todoDtos = new();
-            foreach (var todo in todoList)
+            var scheduleList = await _scheduleService.GetAllAsync();
+            List<ScheduleDto> scheduleDtos = new();
+            foreach (var schedule in scheduleList)
             {
-                todoDtos.Add(new()
+                scheduleDtos.Add(new()
                 {
-                    Id = todo.Id,
-                    Title = todo.Title,
-                    Content = todo.Content,
-                    Status = todo.Status,
-                    EnableAlarm = todo.EnableAlarm,
-                    CreateDate = todo.CreateDate,
-                    UpdateDate = todo.UpdateDate,
-                    PlannedDate = todo.PlannedDate,
-                    CompletedDate = todo.CompletedDate
+                    Id = schedule.Id,
+                    Title = schedule.Title,
+                    Content = schedule.Content,
+                    Status = schedule.Status,
+                    EnableAlarm = schedule.EnableAlarm,
+                    CreateDate = schedule.CreateDate,
+                    UpdateDate = schedule.UpdateDate,
+                    PlannedDate = schedule.PlannedDate,
+                    CompletedDate = schedule.CompletedDate
                 });
             }
 
-            XmlSerializer todoSerializer = new(typeof(List<ScheduleDto>));
+            XmlSerializer scheduleSerializer = new(typeof(List<ScheduleDto>));
             try
             {
-                using System.IO.FileStream stream = new("todo.xml", System.IO.FileMode.Create);
-                todoSerializer.Serialize(stream, todoDtos);
+                using System.IO.FileStream stream = new("Schedule.xml", System.IO.FileMode.Create);
+                scheduleSerializer.Serialize(stream, scheduleDtos);
             }
             catch (Exception)
             {
@@ -134,6 +135,7 @@ namespace Typhoon.Workbench.ViewModels
                     Id = memo.Id,
                     Title = memo.Title,
                     Content = memo.Content,
+                    Status = memo.Status,
                     CreateDate = memo.CreateDate,
                     UpdateDate = memo.UpdateDate,
                 });
@@ -153,30 +155,30 @@ namespace Typhoon.Workbench.ViewModels
 
         private async void Import()
         {
-            List<ScheduleDto> todoDtos = new();
-            XmlSerializer todoSerializer = new(typeof(List<ScheduleDto>));
+            List<ScheduleDto> scheduleDtos = new();
+            XmlSerializer scheduleSerializer = new(typeof(List<ScheduleDto>));
             try
             {
-                using System.IO.FileStream stream = new("todo.xml", System.IO.FileMode.Open);
-                todoDtos = (List<ScheduleDto>)todoSerializer.Deserialize(stream);
+                using System.IO.FileStream stream = new("Schedule.xml", System.IO.FileMode.Open);
+                scheduleDtos = (List<ScheduleDto>)scheduleSerializer.Deserialize(stream);
             }
             catch (Exception)
             {
 
             }
-            await _todoService.ClearAsync();
-            foreach (var todo in todoDtos)
+            await _scheduleService.ClearAsync();
+            foreach (var schedule in scheduleDtos)
             {
-                await _todoService.AddAsync(new()
+                await _scheduleService.AddAsync(new()
                 {
-                    Title = todo.Title,
-                    Content = todo.Content,
-                    Status = todo.Status,
-                    EnableAlarm = todo.EnableAlarm,
-                    CreateDate = todo.CreateDate,
-                    UpdateDate = todo.UpdateDate,
-                    PlannedDate = todo.PlannedDate,
-                    CompletedDate = todo.CompletedDate
+                    Title = schedule.Title,
+                    Content = schedule.Content,
+                    Status = schedule.Status,
+                    EnableAlarm = schedule.EnableAlarm,
+                    CreateDate = schedule.CreateDate,
+                    UpdateDate = schedule.UpdateDate,
+                    PlannedDate = schedule.PlannedDate,
+                    CompletedDate = schedule.CompletedDate
                 });
             }
 
@@ -198,6 +200,7 @@ namespace Typhoon.Workbench.ViewModels
                 {
                     Title = memo.Title,
                     Content = memo.Content,
+                    Status = memo.Status,
                     CreateDate = memo.CreateDate,
                     UpdateDate = memo.UpdateDate,
                 });

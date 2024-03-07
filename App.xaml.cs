@@ -70,16 +70,16 @@ namespace Typhoon.Workbench
 
         protected override void RegisterTypes(IContainerRegistry containerRegistry)
         {
-            containerRegistry.Register<IToDoService, ToDoService>();
+            containerRegistry.Register<IScheduleService, ScheduleService>();
             containerRegistry.Register<IMemoService, MemoService>();
             containerRegistry.Register<IDialogHostService, DialogHostService>();
             containerRegistry.Register<ISettingService, SettingService>();
 
-            containerRegistry.RegisterForNavigation<AddOrUpdateToDoView, AddOrUpdateToDoViewModel>();
+            containerRegistry.RegisterForNavigation<AddOrUpdateScheduleView, AddOrUpdateScheduleViewModel>();
             containerRegistry.RegisterForNavigation<AddOrUpdateMemoView, AddOrUpdateMemoViewModel>();
 
             containerRegistry.RegisterForNavigation<IndexView>();
-            containerRegistry.RegisterForNavigation<ToDoView>();
+            containerRegistry.RegisterForNavigation<ScheduleView>();
             containerRegistry.RegisterForNavigation<MemoView>();
             containerRegistry.RegisterForNavigation<MessageView>();
             containerRegistry.RegisterForNavigation<SettingsView, SettingsViewModel>();

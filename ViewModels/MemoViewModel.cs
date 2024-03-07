@@ -43,7 +43,7 @@ namespace Typhoon.Workbench.ViewModels
                     var model = Memos.FirstOrDefault(t => t.Id.Equals(memo.Id));
                     if (model != null)
                         Memos.Remove(model);
-                    Aggregator.SendMessage($"待办事项{memo.Title}已删除!");
+                    Aggregator.SendMessage($"备忘录{memo.Title}已删除!");
                 }
                 deleteResult = await _memoService.DeleteAsync(memo.Id);
             }

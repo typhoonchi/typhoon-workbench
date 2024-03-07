@@ -14,38 +14,38 @@ using Typhoon.Workbench.Services;
 
 namespace Typhoon.Workbench.ViewModels
 {
-    public class ToDoViewModel : NavigationViewModel
+    public class ScheduleViewModel : NavigationViewModel
     {
         private readonly IDialogHostService _dialogHostService;
 
-        public ToDoViewModel(IToDoService service, IContainerProvider provider)
+        public ScheduleViewModel(IScheduleService service, IContainerProvider provider)
             : base(provider)
         {
-            ToDos = new ObservableCollection<Schedule>();
+            Schedules = new ObservableCollection<Schedule>();
             ExecuteCommand = new DelegateCommand<string>(Execute);
             SelectedCommand = new DelegateCommand<Schedule>(Selected);
             DeleteCommand = new DelegateCommand<Schedule>(Delete);
             _dialogHostService = provider.Resolve<IDialogHostService>();
-            this._toDoService = service;
+            this._scheduleService = service;
         }
 
-        private async void Delete(Schedule toDo)
+        private async void Delete(Schedule schedule)
         {
             try
             {
-                var dialogResult = await _dialogHostService.ShowConfirmDialog("提示", $"确认删除待办事项:{toDo.Title} ?");
+                var dialogResult = await _dialogHostService.ShowConfirmDialog("提示", $"确认删除待办事项:{schedule.Title} ?");
                 if (dialogResult.Result != Prism.Services.Dialogs.ButtonResult.OK) return;
 
                 //UpdateLoading(true);
-                var deleteResult = await _toDoService.DeleteAsync(toDo.Id);
+                var deleteResult = await _scheduleService.DeleteAsync(schedule.Id);
                 if (deleteResult is not null)
                 {
-                    var model = ToDos.FirstOrDefault(t => t.Id.Equals(toDo.Id));
+                    var model = Schedules.FirstOrDefault(t => t.Id.Equals(schedule.Id));
                     if (model != null)
-                        ToDos.Remove(model);
-                    Aggregator.SendMessage($"待办事项{toDo.Title}已删除!");
+                        Schedules.Remove(model);
+                    Aggregator.SendMessage($"待办事项{schedule.Title}已删除!");
                 }
-                deleteResult = await _toDoService.DeleteAsync(toDo.Id);
+                deleteResult = await _scheduleService.DeleteAsync(schedule.Id);
             }
             finally
             {
@@ -97,15 +97,15 @@ namespace Typhoon.Workbench.ViewModels
             set { _isRightDrawerOpen = value; RaisePropertyChanged(); }
         }
 
-        private Schedule _currentToDo;
+        private Schedule _currentSchedule;
 
         /// <summary>
         /// 编辑选中/新增时对象
         /// </summary>
-        public Schedule CurrentToDo
+        public Schedule CurrentSchedule
         {
-            get { return _currentToDo; }
-            set { _currentToDo = value; RaisePropertyChanged(); }
+            get { return _currentSchedule; }
+            set { _currentSchedule = value; RaisePropertyChanged(); }
         }
 
         /// <summary>
@@ -113,7 +113,7 @@ namespace Typhoon.Workbench.ViewModels
         /// </summary>
         private void Add()
         {
-            CurrentToDo = new Schedule();
+            CurrentSchedule = new Schedule();
             IsRightDrawerOpen = true;
         }
 
@@ -122,10 +122,10 @@ namespace Typhoon.Workbench.ViewModels
             try
             {
                 //UpdateLoading(true);
-                var todoResult = await _toDoService.GetFirstOfDefaultAsync(obj.Id);
-                if (todoResult is not null)
+                var scheduleResult = await _scheduleService.GetFirstOfDefaultAsync(obj.Id);
+                if (scheduleResult is not null)
                 {
-                    CurrentToDo = todoResult;
+                    CurrentSchedule = scheduleResult;
                     IsRightDrawerOpen = true;
                 }
             }
@@ -140,36 +140,36 @@ namespace Typhoon.Workbench.ViewModels
 
         private async void Save()
         {
-            if (string.IsNullOrWhiteSpace(CurrentToDo.Title) ||
-                string.IsNullOrWhiteSpace(CurrentToDo.Content))
+            if (string.IsNullOrWhiteSpace(CurrentSchedule.Title) ||
+                string.IsNullOrWhiteSpace(CurrentSchedule.Content))
                 return;
 
             //UpdateLoading(true);
 
             try
             {
-                if (CurrentToDo.Id > 0)
+                if (CurrentSchedule.Id > 0)
                 {
-                    var updateResult = await _toDoService.UpdateAsync(CurrentToDo);
+                    var updateResult = await _scheduleService.UpdateAsync(CurrentSchedule);
                     if (updateResult is not null)
                     {
-                        var todo = ToDos.FirstOrDefault(t => t.Id == CurrentToDo.Id);
-                        if (todo != null)
+                        var schedule = Schedules.FirstOrDefault(t => t.Id == CurrentSchedule.Id);
+                        if (schedule != null)
                         {
-                            todo.Title = CurrentToDo.Title;
-                            todo.Content = CurrentToDo.Content;
-                            todo.Status = CurrentToDo.Status;
-                            todo.UpdateDate = DateTime.Now;
+                            schedule.Title = CurrentSchedule.Title;
+                            schedule.Content = CurrentSchedule.Content;
+                            schedule.Status = CurrentSchedule.Status;
+                            schedule.UpdateDate = DateTime.Now;
                         }
                     }
                     IsRightDrawerOpen = false;
                 }
                 else
                 {
-                    var addResult = await _toDoService.AddAsync(CurrentToDo);
+                    var addResult = await _scheduleService.AddAsync(CurrentSchedule);
                     if (addResult is not null)
                     {
-                        ToDos.Add(addResult);
+                        Schedules.Add(addResult);
                         IsRightDrawerOpen = false;
                     }
                 }
@@ -188,13 +188,13 @@ namespace Typhoon.Workbench.ViewModels
         public DelegateCommand<Schedule> SelectedCommand { get; private set; }
         public DelegateCommand<Schedule> DeleteCommand { get; private set; }
 
-        private ObservableCollection<Schedule> toDos;
-        private readonly IToDoService _toDoService;
+        private ObservableCollection<Schedule> _schedules;
+        private readonly IScheduleService _scheduleService;
 
-        public ObservableCollection<Schedule> ToDos
+        public ObservableCollection<Schedule> Schedules
         {
-            get { return toDos; }
-            set { toDos = value; RaisePropertyChanged(); }
+            get { return _schedules; }
+            set { _schedules = value; RaisePropertyChanged(); }
         }
 
         /// <summary>
@@ -206,19 +206,19 @@ namespace Typhoon.Workbench.ViewModels
 
             int Status = SelectedIndex == 0 ? -1 : SelectedIndex == 2 ? 1 : 0;
 
-            var todoResult = await _toDoService.GetAllFilterAsync(new PagingParameter()
+            var scheduleResult = await _scheduleService.GetAllFilterAsync(new PagingParameter()
             {
                 PageIndex = 0,
                 PageSize = 100,
                 Search = Search,
             }, Status);
 
-            if (todoResult is not null)
+            if (scheduleResult is not null)
             {
-                ToDos.Clear();
-                foreach (var item in todoResult)
+                Schedules.Clear();
+                foreach (var item in scheduleResult)
                 {
-                    ToDos.Add(item);
+                    Schedules.Add(item);
                 }
             }
             //UpdateLoading(false);

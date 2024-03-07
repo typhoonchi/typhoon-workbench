@@ -12,14 +12,14 @@ using Typhoon.Workbench.Models;
 
 namespace Typhoon.Workbench.ViewModels
 {
-    public class AddOrUpdateToDoViewModel : BindableBase, IDialogHostAware
+    public class AddOrUpdateScheduleViewModel : BindableBase, IDialogHostAware
     {
         public string DialogHostName { get; set; }
         public string DialogTitle { get; set; }
 
         public DelegateCommand SaveCommand { get; set; }
         public DelegateCommand CancelCommand { get; set; }
-        public AddOrUpdateToDoViewModel()
+        public AddOrUpdateScheduleViewModel()
         {
             SaveCommand = new DelegateCommand(Save);
             CancelCommand = new DelegateCommand(Cancel);
@@ -28,7 +28,7 @@ namespace Typhoon.Workbench.ViewModels
         private Schedule _model;
 
         /// <summary>
-        /// 新增或编辑的ToDo实体
+        /// 新增或编辑的Schedule实体
         /// </summary>
         public Schedule Model
         {
