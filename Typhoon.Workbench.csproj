@@ -6,6 +6,9 @@
     <ApplicationIcon>Resources\logo.ico</ApplicationIcon>
     <StartupObject>Typhoon.Workbench.App</StartupObject>
     <UseWindowsForms>True</UseWindowsForms>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnableNETAnalyzers>True</EnableNETAnalyzers>
   </PropertyGroup>
   <ItemGroup>
     <None Remove=".gitattributes" />

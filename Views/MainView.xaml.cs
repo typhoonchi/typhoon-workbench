@@ -1,10 +1,10 @@
-﻿using System.ComponentModel;
+﻿using MaterialDesignThemes.Wpf;
+using Prism.Events;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms;
 using System.Windows.Input;
-using MaterialDesignThemes.Wpf;
-using Prism.Events;
 using Typhoon.Workbench.Common;
 using Typhoon.Workbench.Common.Extensions;
 using Typhoon.Workbench.Models;
@@ -20,7 +20,7 @@ namespace Typhoon.Workbench.Views
         private NotifyIcon _notifyIcon = null;
         public NotifyIcon NotifyIcon
         {
-            get { return _notifyIcon; } 
+            get { return _notifyIcon; }
         }
 
         public MainView(IEventAggregator eventAggregator, IDialogHostService dialogHostService)
@@ -42,7 +42,7 @@ namespace Typhoon.Workbench.Views
             {
                 if (args.Model is Schedule shedule)
                     _ = _dialogHostService.ShowConfirmDialog(shedule.Title, shedule.Content, "Root");
-            },filterName:"Alarm");
+            }, filterName: "Alarm");
 
             btnMin.Click += (s, e) => { this.WindowState = WindowState.Minimized; };
             btnMax.Click += (s, e) =>
@@ -103,21 +103,41 @@ namespace Typhoon.Workbench.Views
                         ShowInTaskbar = false;
                     }
                 }
-                else if(e.Button == MouseButtons.Right)
+                else if (e.Button == MouseButtons.Right)
                 {
+                    MenuItem menuItemShow = new();
+                    menuItemShow.Header = "显示";
+                    MenuItem menuItemHide = new();
+                    menuItemHide.Header = "隐藏";
                     MenuItem menuItemExit = new();
                     menuItemExit.Header = "退出";
-                    menuItemExit.Click += (s, e) => 
+
+                    menuItemShow.Click += (s, e) =>
                     {
-                        
+                        this.WindowState = WindowState.Normal;
+                        ShowInTaskbar = true;
+                        Activate();
+                    };
+
+                    menuItemHide.Click += (s, e) =>
+                    {
+                        this.WindowState = WindowState.Minimized;
+                        ShowInTaskbar = false;
+                    };
+
+                    menuItemExit.Click += (s, e) =>
+                    {
                         this.Close();
                     };
+
                     ContextMenu notifyIconMenu = new ContextMenu();
+                    notifyIconMenu.ItemContainerStyle = default;
+                    notifyIconMenu.Items.Add(menuItemShow);
+                    notifyIconMenu.Items.Add(menuItemHide);
                     notifyIconMenu.Items.Add(menuItemExit);
                     notifyIconMenu.IsOpen = true;
                 }
             };
-
         }
 
         private void InitializeNotifyIcon()

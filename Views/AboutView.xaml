@@ -30,7 +30,7 @@
                 FontWeight="Bold"
                 Foreground="{DynamicResource MaterialDesignBody}"
                 Style="{StaticResource MaterialDesignHeadline1TextBlock}">
-                Typhoon WorkStation V1.0.0
+                Typhoon WorkStation V1.0.1
             </TextBlock>
 
         </DockPanel>

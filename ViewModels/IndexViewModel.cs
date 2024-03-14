@@ -36,7 +36,7 @@ namespace Typhoon.Workbench.ViewModels
 
         public IndexViewModel(IContainerProvider containerProvider, IDialogHostService dialogHostService) : base(containerProvider)
         {
-            Title = $"{DateTime.Now.GetDateTimeFormats('D')[1].ToString()}";
+            Title = $"{DateTime.Now.GetDateTimeFormats('D')[1]} {DateTime.Now:hh:mm:ss}";
             CreateTaskBars();
             _scheduleService = containerProvider.Resolve<IScheduleService>();
             _dialogHostService = containerProvider.Resolve<IDialogHostService>();
@@ -51,6 +51,17 @@ namespace Typhoon.Workbench.ViewModels
             ChangeMemoStatusCommand = new DelegateCommand<Memo>(ChangeMemoStatus);
             DeleteMemoCommand = new DelegateCommand<Memo>(DeleteMemo);
             NavigateCommand = new DelegateCommand<TaskBar>(Navigate);
+
+            System.Windows.Threading.DispatcherTimer timer = new()
+            {
+                Interval = new TimeSpan(0, 0, 0, 0, 100)
+            };
+            timer.Tick += (s, e) =>
+            {
+                Title = $"{DateTime.Now.GetDateTimeFormats('D')[1]} {DateTime.Now:hh:mm:ss}";
+            };
+            timer.IsEnabled = true;
+
         }
 
         private void Navigate(TaskBar taskBar)
@@ -411,8 +422,8 @@ namespace Typhoon.Workbench.ViewModels
             {
                 if (schedule.PlannedDate <= DateTime.Now)
                     return;
-                //超过24小时，不设提醒
-                if (schedule.PlannedDate > DateTime.Now.AddDays(1))
+                //超过24*7小时，不设提醒
+                if (schedule.PlannedDate > DateTime.Now.AddDays(7))
                     return;
                 if (schedule.AlarmTimer is null)
                 {
