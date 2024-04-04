@@ -9,6 +9,7 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
     <AnalysisLevel>latest</AnalysisLevel>
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
+	<Version>1.0.1</Version>
   </PropertyGroup>
   <ItemGroup>
     <None Remove=".gitattributes" />
